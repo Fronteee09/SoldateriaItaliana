@@ -7,7 +7,7 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
         * {
@@ -18,10 +18,10 @@
 
         body {
             min-height: 100vh;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             padding: 20px 16px;
-            background-color: #140608;
-            color: #f5f0e6;
+            background-color: #0b0f19;
+            color: #f1f5f9;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -33,7 +33,7 @@
             background-image: url('sfondosi.png');
             background-size: cover;
             background-position: center;
-            filter: blur(7px) brightness(0.6);
+            filter: blur(7px) brightness(0.55);
             z-index: -1;
         }
 
@@ -46,75 +46,83 @@
         }
 
         .panel {
-            background: rgba(54, 14, 19, 0.78);
-            border: 1px solid rgba(212, 175, 55, 0.5);
+            background: rgba(11, 19, 36, 0.86);
+            border: 1px solid rgba(212, 175, 55, 0.45);
             border-radius: 10px;
             padding: 20px;
             backdrop-filter: blur(8px);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
         }
 
         h1 {
-            font-family: 'Cinzel', serif;
-            font-size: 1.4rem;
-            color: #d4af37;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #e5c158;
             margin-bottom: 4px;
+        }
+
+        h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #e5c158;
+            margin-bottom: 10px;
         }
 
         .subtitle {
             font-size: 0.85rem;
-            color: #d8cfc0;
+            color: #cbd5e1;
         }
 
         input, textarea {
             width: 100%;
             padding: 10px 12px;
-            background: rgba(20, 6, 8, 0.65);
+            background: rgba(11, 19, 36, 0.75);
             border: 1px solid rgba(212, 175, 55, 0.4);
             border-radius: 6px;
             color: #fff;
             font-size: 0.88rem;
             margin-bottom: 10px;
             outline: none;
-            font-family: 'Inter', sans-serif;
+            font-family: inherit;
         }
 
         input:focus, textarea:focus {
-            border-color: #d4af37;
+            border-color: #e5c158;
         }
 
         .btn {
             padding: 10px 16px;
-            background: rgba(212, 175, 55, 0.15);
-            border: 1px solid #d4af37;
+            background: rgba(212, 175, 55, 0.14);
+            border: 1px solid rgba(212, 175, 55, 0.7);
             border-radius: 6px;
-            color: #f7e7b4;
-            font-family: 'Cinzel', serif;
+            color: #f8fafc;
             font-size: 0.82rem;
             font-weight: 600;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
             cursor: pointer;
             transition: all 0.2s ease;
+            font-family: inherit;
         }
 
-        .btn:hover {
-            background: #d4af37;
-            color: #2b090d;
+        .btn:hover:not(:disabled) {
+            background: #e5c158;
+            color: #0b0f19;
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
         }
 
         .btn-delete {
-            background: rgba(239, 83, 80, 0.15);
-            border-color: #ef5350;
-            color: #ef9a9a;
-            padding: 4px 9px;
-            font-size: 0.72rem;
+            background: rgba(239, 68, 68, 0.15);
+            border-color: #f87171;
+            color: #fecaca;
+            padding: 4px 10px;
+            font-size: 0.75rem;
         }
 
         .btn-delete:hover {
-            background: #ef5350;
+            background: #ef4444;
             color: #fff;
         }
 
@@ -125,7 +133,7 @@
         }
 
         .page-card {
-            background: rgba(54, 14, 19, 0.78);
+            background: rgba(11, 19, 36, 0.86);
             border: 1px solid rgba(212, 175, 55, 0.45);
             border-radius: 10px;
             padding: 20px;
@@ -143,14 +151,14 @@
         }
 
         .page-title {
-            font-family: 'Cinzel', serif;
-            font-size: 1.2rem;
-            color: #d4af37;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #e5c158;
         }
 
         .page-content {
             font-size: 0.9rem;
-            color: #ece6da;
+            color: #e2e8f0;
             line-height: 1.6;
             white-space: pre-line;
         }
@@ -171,7 +179,7 @@
         }
 
         .back-link {
-            color: #d4af37;
+            color: #e5c158;
             font-size: 0.85rem;
             text-decoration: none;
             text-align: center;
@@ -193,27 +201,21 @@
 
     <div class="container">
         <header class="panel">
-            <h1>Pagine Ufficiali</h1>
-            <p class="subtitle">Documentazione, regolamenti e lore della Soldateria Italiana.</p>
+            <h1>Pagine ufficiali</h1>
+            <p class="subtitle">Documentazione e guide della Soldateria Italiana.</p>
         </header>
 
-        <!-- PANNELLO CREAZIONE PAGINA (Solo Moderatore) -->
         <section id="mod-panel" class="panel hidden">
-            <h2 style="font-family: 'Cinzel', serif; font-size: 1rem; color: #d4af37; margin-bottom: 10px;">
-                + Crea Nuova Pagina
-            </h2>
+            <h2>Crea nuova pagina</h2>
             <input type="text" id="page-title" placeholder="Titolo della pagina (es. Manuale del Soldato)">
             <textarea id="page-content" rows="4" placeholder="Testo della pagina..."></textarea>
             <textarea id="page-images" rows="2" placeholder="Link immagini (opzionale, uno per riga o separati da virgola)"></textarea>
-            <button id="btn-create-page" class="btn">Pubblica Pagina</button>
+            <button type="button" id="btn-create-page" class="btn">Pubblica pagina</button>
         </section>
 
-        <!-- LISTA DELLE PAGINE (Solo lettura per gli utenti) -->
-        <main id="pages-container" class="pages-list">
-            <!-- Contenuto dinamico -->
-        </main>
+        <main id="pages-container" class="pages-list"></main>
 
-        <a href="index.html" class="back-link">← Torna all'Alto Comando</a>
+        <a href="index.html" class="back-link">← Torna alla home</a>
     </div>
 
     <script type="module">
@@ -244,9 +246,10 @@
 
         const modPanel = document.getElementById('mod-panel');
         const pagesContainer = document.getElementById('pages-container');
+        const btnCreatePage = document.getElementById('btn-create-page');
 
         onAuthStateChanged(auth, (user) => {
-            isMod = user && user.uid === MOD_UID;
+            isMod = Boolean(user && user.uid === MOD_UID);
             if (isMod) {
                 modPanel.classList.remove('hidden');
             } else {
@@ -255,16 +258,21 @@
             renderPages();
         });
 
-        // Ascolta la collezione "pagine" ordinata per data di creazione
         const q = query(collection(db, "pagine"), orderBy("timestamp", "desc"));
         onSnapshot(q, (snapshot) => {
             allPages = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
             renderPages();
+        }, (err) => {
+            console.error("Errore lettura pagine:", err);
+            pagesContainer.innerHTML = `<div class="panel" style="color:#fca5a5;">Errore lettura pagine: ${err.message}</div>`;
         });
 
-        // Pubblica nuova pagina (Solo Moderatore)
-        document.getElementById('btn-create-page').addEventListener('click', async () => {
-            if (!isMod) return;
+        btnCreatePage.addEventListener('click', async () => {
+            if (!isMod) {
+                alert("Solo l'account moderatore può pubblicare pagine.");
+                return;
+            }
+
             const titolo = document.getElementById('page-title').value.trim();
             const testo = document.getElementById('page-content').value.trim();
             const rawImages = document.getElementById('page-images').value.trim();
@@ -274,26 +282,33 @@
                 return;
             }
 
-            // Estrae eventuali link immagini separati da a-capo o virgola
             const immagini = rawImages
                 ? rawImages.split(/[\n,]+/).map(url => url.trim()).filter(url => url.startsWith('http'))
                 : [];
 
-            await addDoc(collection(db, "pagine"), {
-                titolo,
-                testo,
-                immagini,
-                timestamp: Date.now()
-            });
+            btnCreatePage.disabled = true;
+            try {
+                await addDoc(collection(db, "pagine"), {
+                    titolo,
+                    testo,
+                    immagini,
+                    timestamp: Date.now()
+                });
 
-            document.getElementById('page-title').value = '';
-            document.getElementById('page-content').value = '';
-            document.getElementById('page-images').value = '';
+                document.getElementById('page-title').value = '';
+                document.getElementById('page-content').value = '';
+                document.getElementById('page-images').value = '';
+            } catch (err) {
+                console.error("Errore creazione pagina:", err);
+                alert("Impossibile pubblicare la pagina: " + err.message);
+            } finally {
+                btnCreatePage.disabled = false;
+            }
         });
 
         function renderPages() {
             if (allPages.length === 0) {
-                pagesContainer.innerHTML = `<div class="panel" style="text-align:center; font-size:0.9rem; color:#ccc;">Nessuna pagina pubblicata al momento.</div>`;
+                pagesContainer.innerHTML = `<div class="panel" style="text-align:center; font-size:0.9rem; color:#cbd5e1;">Nessuna pagina pubblicata al momento.</div>`;
                 return;
             }
 
@@ -303,7 +318,7 @@
                     : '';
 
                 const deleteBtnHtml = isMod
-                    ? `<button class="btn btn-delete" onclick="eliminaPagina('${page.id}')">Elimina</button>`
+                    ? `<button type="button" class="btn btn-delete" onclick="eliminaPagina('${page.id}')">Elimina</button>`
                     : '';
 
                 return `
@@ -322,9 +337,15 @@
         window.eliminaPagina = async (id) => {
             if (!isMod) return;
             if (confirm("Vuoi davvero eliminare questa pagina?")) {
-                await deleteDoc(doc(db, "pagine", id));
+                try {
+                    await deleteDoc(doc(db, "pagine", id));
+                } catch (err) {
+                    console.error("Errore eliminazione pagina:", err);
+                    alert("Impossibile eliminare la pagina: " + err.message);
+                }
             }
         };
     </script>
 </body>
+</html>
 </html>
