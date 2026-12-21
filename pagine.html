@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pagine e Archivi - Soldateria Italiana</title>
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -71,6 +71,12 @@
         .subtitle {
             font-size: 0.85rem;
             color: #cbd5e1;
+        }
+
+        .auth-info {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: #94a3b8;
         }
 
         input, textarea {
@@ -203,6 +209,7 @@
         <header class="panel">
             <h1>Pagine ufficiali</h1>
             <p class="subtitle">Documentazione e guide della Soldateria Italiana.</p>
+            <div id="auth-status" class="auth-info">Controllo sessione in corso...</div>
         </header>
 
         <section id="mod-panel" class="panel hidden">
@@ -221,9 +228,9 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import { 
-            getFirestore, collection, addDoc, deleteDoc, doc, 
-            onSnapshot, query, orderBy 
+        import {
+            getFirestore, collection, addDoc, deleteDoc, doc,
+            onSnapshot, query, orderBy
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -247,9 +254,19 @@
         const modPanel = document.getElementById('mod-panel');
         const pagesContainer = document.getElementById('pages-container');
         const btnCreatePage = document.getElementById('btn-create-page');
+        const authStatus = document.getElementById('auth-status');
 
         onAuthStateChanged(auth, (user) => {
             isMod = Boolean(user && user.uid === MOD_UID);
+
+            if (user) {
+                authStatus.textContent = isMod
+                    ? "Accesso moderatore attivo."
+                    : `Accesso attivo (UID: ${user.uid}). Modalità sola lettura.`;
+            } else {
+                authStatus.innerHTML = `Non sei loggato. <a href="account.html" style="color:#e5c158;">Vai ad Account</a> per accedere.`;
+            }
+
             if (isMod) {
                 modPanel.classList.remove('hidden');
             } else {
@@ -347,5 +364,4 @@
         };
     </script>
 </body>
-</html>
 </html>
