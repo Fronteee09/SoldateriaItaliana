@@ -361,7 +361,7 @@
             <input type="text" id="new-corpo-name" placeholder="Nome del corpo (es. 1ª Armata Telematica)">
             <textarea id="new-corpo-desc" rows="2" placeholder="Descrizione e compiti..."></textarea>
             <input type="url" id="new-corpo-img" placeholder="Link immagine (opzionale, https://...)">
-            <button id="btn-create-corpo" class="btn">Crea corpo</button>
+            <button type="button" id="btn-create-corpo" class="btn">Crea corpo</button>
         </section>
 
         <main id="corpi-container" class="corpi-grid"></main>
@@ -408,10 +408,11 @@
         const userStatusBar = document.getElementById('user-status-bar');
         const corpiContainer = document.getElementById('corpi-container');
         const searchInput = document.getElementById('search-input');
+        const btnCreateCorpo = document.getElementById('btn-create-corpo');
 
         onAuthStateChanged(auth, (user) => {
             currentUser = user;
-            isMod = user && user.uid === MOD_UID;
+            isMod = Boolean(user && user.uid === MOD_UID);
 
             if (isMod) {
                 modMailPanel.classList.remove('hidden');
@@ -459,10 +460,15 @@
             } else if (pendingRequest) {
                 userStatusBar.innerHTML = `
                     Richiesta in attesa per <strong>${pendingRequest.corpoNome}</strong> 
-                    <button id="btn-cancel-req" class="btn btn-sm btn-reject" style="margin-left:8px;">Annulla</button>
+                    <button id="btn-cancel-req" type="button" class="btn btn-sm btn-reject" style="margin-left:8px;">Annulla</button>
                 `;
                 document.getElementById('btn-cancel-req')?.addEventListener('click', async () => {
-                    await deleteDoc(doc(db, "richieste_corpi", pendingRequest.id));
+                    try {
+                        await deleteDoc(doc(db, "richieste_corpi", pendingRequest.id));
+                    } catch (err) {
+                        console.error(err);
+                        alert("Errore annullamento richiesta: " + err.message);
+                    }
                 });
             } else {
                 userStatusBar.innerHTML = `<strong>${userProfile?.nickname || ''}</strong>: Nessun corpo assegnato. Puoi inviare una sola richiesta.`;
@@ -473,27 +479,45 @@
             allCorpi = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
             totalCorpiCount.textContent = allCorpi.length;
             renderCorpi();
+        }, (err) => {
+            console.error("Errore lettura corpi:", err);
+            corpiContainer.innerHTML = `<div class="panel" style="color:#fca5a5;">Errore lettura corpi d'armata: ${err.message}</div>`;
         });
 
-        document.getElementById('btn-create-corpo').addEventListener('click', async () => {
-            if (!isMod) return;
+        btnCreateCorpo.addEventListener('click', async () => {
+            if (!isMod) {
+                alert("Solo l'account moderatore può creare un corpo d'armata.");
+                return;
+            }
+
             const nome = document.getElementById('new-corpo-name').value.trim();
             const descrizione = document.getElementById('new-corpo-desc').value.trim();
             const imgUrl = document.getElementById('new-corpo-img').value.trim();
 
-            if (!nome) return alert("Inserisci il nome del corpo d'armata.");
+            if (!nome) {
+                alert("Inserisci il nome del corpo d'armata.");
+                return;
+            }
 
-            await addDoc(collection(db, "corpi_armata"), {
-                nome,
-                descrizione: descrizione || "Nessuna descrizione.",
-                imgUrl: imgUrl.startsWith('http') ? imgUrl : "",
-                brigate: [],
-                creatoIl: new Date().toISOString()
-            });
+            btnCreateCorpo.disabled = true;
+            try {
+                await addDoc(collection(db, "corpi_armata"), {
+                    nome,
+                    descrizione: descrizione || "Nessuna descrizione.",
+                    imgUrl: imgUrl.startsWith('http') ? imgUrl : "",
+                    brigate: [],
+                    creatoIl: new Date().toISOString()
+                });
 
-            document.getElementById('new-corpo-name').value = '';
-            document.getElementById('new-corpo-desc').value = '';
-            document.getElementById('new-corpo-img').value = '';
+                document.getElementById('new-corpo-name').value = '';
+                document.getElementById('new-corpo-desc').value = '';
+                document.getElementById('new-corpo-img').value = '';
+            } catch (err) {
+                console.error("Errore creazione corpo:", err);
+                alert("Impossibile creare il corpo d'armata: " + err.message);
+            } finally {
+                btnCreateCorpo.disabled = false;
+            }
         });
 
         searchInput.addEventListener('input', () => renderCorpi());
@@ -532,8 +556,8 @@
                         <textarea id="edit-desc-${corpo.id}" rows="3" placeholder="Descrizione">${corpo.descrizione || ''}</textarea>
                         <input type="url" id="edit-img-${corpo.id}" value="${(corpo.imgUrl || '').replace(/"/g, '&quot;')}" placeholder="Link immagine (https://...)">
                         <div style="display:flex; gap:8px;">
-                            <button class="btn btn-sm btn-approve" onclick="salvaModificaCorpo('${corpo.id}')">Salva</button>
-                            <button class="btn btn-sm" onclick="annullaModificaCorpo()">Annulla</button>
+                            <button type="button" class="btn btn-sm btn-approve" onclick="salvaModificaCorpo('${corpo.id}')">Salva</button>
+                            <button type="button" class="btn btn-sm" onclick="annullaModificaCorpo()">Annulla</button>
                         </div>
                     </div>
                 ` : '';
@@ -548,14 +572,14 @@
                 const modAddBrigataHtml = isMod ? `
                     <div class="add-brigata-row">
                         <input type="text" id="input-brigata-${corpo.id}" placeholder="Aggiungi brigata o divisione...">
-                        <button class="btn btn-sm" onclick="aggiungiBrigata('${corpo.id}')">+ Aggiungi</button>
+                        <button type="button" class="btn btn-sm" onclick="aggiungiBrigata('${corpo.id}')">+ Aggiungi</button>
                     </div>
                 ` : '';
 
                 const modActionsHtml = isMod ? `
                     <div class="corpo-actions">
-                        <button class="btn btn-sm btn-edit" onclick="apriModificaCorpo('${corpo.id}')">Modifica</button>
-                        <button class="btn btn-sm btn-delete" onclick="eliminaCorpo('${corpo.id}', '${(corpo.nome || '').replace(/'/g, "\\'")}')">Elimina</button>
+                        <button type="button" class="btn btn-sm btn-edit" onclick="apriModificaCorpo('${corpo.id}')">Modifica</button>
+                        <button type="button" class="btn btn-sm btn-delete" onclick="eliminaCorpo('${corpo.id}', '${(corpo.nome || '').replace(/'/g, "\\'")}')">Elimina</button>
                     </div>
                 ` : '';
 
@@ -587,6 +611,7 @@
                         <div class="join-row">
                             ${canRequest ? selectBrigataHtml : ''}
                             <button 
+                                type="button"
                                 class="btn" 
                                 style="flex: 1;"
                                 ${!canRequest ? 'disabled' : ''} 
@@ -619,13 +644,17 @@
 
             if (!nome) return alert("Il nome non può essere vuoto.");
 
-            await updateDoc(doc(db, "corpi_armata", corpoId), {
-                nome,
-                descrizione: descrizione || "Nessuna descrizione.",
-                imgUrl: imgUrl.startsWith('http') ? imgUrl : ""
-            });
-
-            editingCorpoId = null;
+            try {
+                await updateDoc(doc(db, "corpi_armata", corpoId), {
+                    nome,
+                    descrizione: descrizione || "Nessuna descrizione.",
+                    imgUrl: imgUrl.startsWith('http') ? imgUrl : ""
+                });
+                editingCorpoId = null;
+            } catch (err) {
+                console.error("Errore modifica corpo:", err);
+                alert("Errore durante il salvataggio: " + err.message);
+            }
         };
 
         window.aggiungiBrigata = async (corpoId) => {
@@ -634,16 +663,26 @@
             const nomeBrigata = input.value.trim();
             if (!nomeBrigata) return;
 
-            await updateDoc(doc(db, "corpi_armata", corpoId), {
-                brigate: arrayUnion(nomeBrigata)
-            });
-            input.value = '';
+            try {
+                await updateDoc(doc(db, "corpi_armata", corpoId), {
+                    brigate: arrayUnion(nomeBrigata)
+                });
+                input.value = '';
+            } catch (err) {
+                console.error("Errore aggiunta brigata:", err);
+                alert("Impossibile aggiungere brigata o divisione: " + err.message);
+            }
         };
 
         window.eliminaCorpo = async (corpoId, corpoNome) => {
             if (!isMod) return;
             if (confirm(`Vuoi eliminare "${corpoNome}"?`)) {
-                await deleteDoc(doc(db, "corpi_armata", corpoId));
+                try {
+                    await deleteDoc(doc(db, "corpi_armata", corpoId));
+                } catch (err) {
+                    console.error("Errore eliminazione corpo:", err);
+                    alert("Impossibile eliminare il corpo: " + err.message);
+                }
             }
         };
 
@@ -652,14 +691,19 @@
             const selectEl = document.getElementById(`select-brigata-${corpoId}`);
             const brigataScelta = selectEl ? selectEl.value : "";
 
-            await addDoc(collection(db, "richieste_corpi"), {
-                uid: currentUser.uid,
-                nickname: userProfile?.nickname || currentUser.displayName || "Soldato",
-                corpoId,
-                corpoNome,
-                brigata: brigataScelta,
-                data: new Date().toISOString()
-            });
+            try {
+                await addDoc(collection(db, "richieste_corpi"), {
+                    uid: currentUser.uid,
+                    nickname: userProfile?.nickname || currentUser.displayName || "Soldato",
+                    corpoId,
+                    corpoNome,
+                    brigata: brigataScelta,
+                    data: new Date().toISOString()
+                });
+            } catch (err) {
+                console.error("Errore invio richiesta:", err);
+                alert("Errore invio richiesta: " + err.message);
+            }
         };
 
         function listenToRequests() {
@@ -680,8 +724,8 @@
                             ${r.brigata ? `(${r.brigata})` : ''}
                         </div>
                         <div style="display:flex; gap:6px;">
-                            <button class="btn btn-sm btn-approve" onclick="gestisciRichiesta('${r.id}', '${r.uid}', '${(r.corpoNome || '').replace(/'/g, "\\'")}', '${(r.brigata || '').replace(/'/g, "\\'")}', true)">Approva</button>
-                            <button class="btn btn-sm btn-reject" onclick="gestisciRichiesta('${r.id}', '${r.uid}', '', '', false)">Rifiuta</button>
+                            <button type="button" class="btn btn-sm btn-approve" onclick="gestisciRichiesta('${r.id}', '${r.uid}', '${(r.corpoNome || '').replace(/'/g, "\\'")}', '${(r.brigata || '').replace(/'/g, "\\'")}', true)">Approva</button>
+                            <button type="button" class="btn btn-sm btn-reject" onclick="gestisciRichiesta('${r.id}', '${r.uid}', '', '', false)">Rifiuta</button>
                         </div>
                     </div>
                 `).join('');
@@ -691,14 +735,18 @@
         window.gestisciRichiesta = async (reqId, targetUid, corpoNome, brigata, approvata) => {
             if (!isMod) return;
 
-            if (approvata) {
-                await setDoc(doc(db, "soldati", targetUid), {
-                    corpo: corpoNome,
-                    brigata: brigata || "Nessuna"
-                }, { merge: true });
+            try {
+                if (approvata) {
+                    await setDoc(doc(db, "soldati", targetUid), {
+                        corpo: corpoNome,
+                        brigata: brigata || "Nessuna"
+                    }, { merge: true });
+                }
+                await deleteDoc(doc(db, "richieste_corpi", reqId));
+            } catch (err) {
+                console.error("Errore gestione richiesta:", err);
+                alert("Errore gestione richiesta: " + err.message);
             }
-
-            await deleteDoc(doc(db, "richieste_corpi", reqId));
         };
     </script>
 </body>
