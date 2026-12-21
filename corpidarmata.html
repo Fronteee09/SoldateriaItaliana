@@ -7,7 +7,7 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
         * {
@@ -18,10 +18,10 @@
 
         body {
             min-height: 100vh;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             padding: 20px 16px;
             background-color: #0b0f19;
-            color: #f5f0e6;
+            color: #f1f5f9;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -45,10 +45,9 @@
             gap: 16px;
         }
 
-        /* Pannelli stile Nero / Blu Notte */
         .panel {
-            background: rgba(11, 19, 36, 0.85);
-            border: 1px solid rgba(212, 175, 55, 0.5);
+            background: rgba(11, 19, 36, 0.86);
+            border: 1px solid rgba(212, 175, 55, 0.45);
             border-radius: 10px;
             padding: 20px;
             backdrop-filter: blur(8px);
@@ -65,33 +64,37 @@
         }
 
         h1 {
-            font-family: 'Cinzel', serif;
-            font-size: 1.4rem;
-            color: #d4af37;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #e5c158;
+        }
+
+        h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #e5c158;
+            margin-bottom: 10px;
         }
 
         .badge-count {
             background: rgba(212, 175, 55, 0.12);
-            border: 1px solid #d4af37;
-            color: #f7e7b4;
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            color: #f8fafc;
             padding: 4px 10px;
             border-radius: 20px;
             font-size: 0.8rem;
-            font-family: 'Cinzel', serif;
+            font-weight: 500;
         }
 
-        /* Box Mail Moderatore */
         .mod-mail-box {
-            border-color: #ffd700;
+            border-color: #e5c158;
             background: rgba(16, 26, 48, 0.92);
         }
 
         .mod-mail-title {
-            font-family: 'Cinzel', serif;
             color: #ffd700;
             font-size: 0.95rem;
+            font-weight: 600;
             margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
@@ -99,7 +102,7 @@
         }
 
         .request-item {
-            background: rgba(11, 19, 36, 0.7);
+            background: rgba(11, 19, 36, 0.72);
             border: 1px solid rgba(212, 175, 55, 0.3);
             border-radius: 6px;
             padding: 10px 12px;
@@ -112,54 +115,38 @@
             font-size: 0.85rem;
         }
 
-        /* Barra di ricerca */
-        .search-bar {
+        .search-bar, input, textarea, select {
             width: 100%;
-            padding: 11px 14px;
+            padding: 10px 12px;
             background: rgba(11, 19, 36, 0.75);
-            border: 1px solid rgba(212, 175, 55, 0.5);
-            border-radius: 8px;
-            color: #fff;
-            font-size: 0.9rem;
-            outline: none;
-        }
-
-        .search-bar:focus {
-            border-color: #d4af37;
-        }
-
-        /* Form e Input */
-        input, textarea, select {
-            width: 100%;
-            padding: 9px 12px;
-            background: rgba(11, 19, 36, 0.7);
             border: 1px solid rgba(212, 175, 55, 0.4);
             border-radius: 6px;
             color: #fff;
             font-size: 0.88rem;
             margin-bottom: 10px;
             outline: none;
-            font-family: 'Inter', sans-serif;
+            font-family: inherit;
         }
 
-        /* Pulsanti */
+        .search-bar:focus, input:focus, textarea:focus, select:focus {
+            border-color: #e5c158;
+        }
+
         .btn {
             padding: 9px 14px;
-            background: rgba(212, 175, 55, 0.12);
-            border: 1px solid #d4af37;
+            background: rgba(212, 175, 55, 0.14);
+            border: 1px solid rgba(212, 175, 55, 0.7);
             border-radius: 6px;
-            color: #f7e7b4;
-            font-family: 'Cinzel', serif;
+            color: #f8fafc;
             font-size: 0.82rem;
             font-weight: 600;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
             cursor: pointer;
             transition: all 0.2s ease;
+            font-family: inherit;
         }
 
         .btn:hover:not(:disabled) {
-            background: #d4af37;
+            background: #e5c158;
             color: #0b0f19;
         }
 
@@ -170,32 +157,42 @@
 
         .btn-sm {
             padding: 5px 10px;
-            font-size: 0.75rem;
+            font-size: 0.76rem;
+        }
+
+        .btn-edit {
+            border-color: #60a5fa;
+            color: #bfdbfe;
+            background: rgba(59, 130, 246, 0.15);
+        }
+
+        .btn-edit:hover {
+            background: #3b82f6;
+            color: #fff;
         }
 
         .btn-approve {
-            border-color: #4caf50;
-            color: #a5d6a7;
-            background: rgba(76, 175, 80, 0.15);
+            border-color: #4ade80;
+            color: #bbf7d0;
+            background: rgba(34, 197, 94, 0.15);
         }
 
         .btn-approve:hover {
-            background: #4caf50;
-            color: #fff;
+            background: #22c55e;
+            color: #0b0f19;
         }
 
         .btn-reject, .btn-delete {
-            border-color: #ef5350;
-            color: #ef9a9a;
-            background: rgba(239, 83, 80, 0.15);
+            border-color: #f87171;
+            color: #fecaca;
+            background: rgba(239, 68, 68, 0.15);
         }
 
         .btn-reject:hover, .btn-delete:hover {
-            background: #ef5350;
+            background: #ef4444;
             color: #fff;
         }
 
-        /* Griglia Corpi d'Armata */
         .corpi-grid {
             display: grid;
             grid-template-columns: 1fr;
@@ -203,7 +200,7 @@
         }
 
         .corpo-card {
-            background: rgba(11, 19, 36, 0.85);
+            background: rgba(11, 19, 36, 0.86);
             border: 1px solid rgba(212, 175, 55, 0.45);
             border-radius: 10px;
             padding: 18px;
@@ -218,16 +215,40 @@
             margin-bottom: 8px;
         }
 
+        .corpo-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
         .corpo-title {
-            font-family: 'Cinzel', serif;
             font-size: 1.15rem;
-            color: #d4af37;
+            font-weight: 700;
+            color: #e5c158;
+        }
+
+        .corpo-img {
+            width: 100%;
+            max-height: 280px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            margin: 10px 0;
         }
 
         .corpo-desc {
-            font-size: 0.86rem;
-            color: #d0d7de;
-            line-height: 1.5;
+            font-size: 0.88rem;
+            color: #cbd5e1;
+            line-height: 1.55;
+            margin-bottom: 14px;
+            white-space: pre-line;
+        }
+
+        .edit-box {
+            background: rgba(6, 11, 22, 0.75);
+            border: 1px solid rgba(96, 165, 250, 0.45);
+            border-radius: 8px;
+            padding: 12px;
             margin-bottom: 14px;
         }
 
@@ -240,9 +261,9 @@
         }
 
         .brigate-header {
-            font-size: 0.78rem;
+            font-size: 0.8rem;
+            font-weight: 600;
             color: #e5c158;
-            font-family: 'Cinzel', serif;
             margin-bottom: 8px;
         }
 
@@ -264,8 +285,8 @@
 
         .add-brigata-row input {
             margin-bottom: 0;
-            padding: 6px 10px;
-            font-size: 0.8rem;
+            padding: 7px 10px;
+            font-size: 0.82rem;
         }
 
         .join-row {
@@ -282,7 +303,7 @@
         }
 
         .back-link {
-            color: #d4af37;
+            color: #e5c158;
             font-size: 0.85rem;
             text-decoration: none;
             text-align: center;
@@ -303,7 +324,7 @@
             border-radius: 6px;
             background: rgba(212, 175, 55, 0.12);
             border: 1px solid rgba(212, 175, 55, 0.4);
-            color: #f7e7b4;
+            color: #f8fafc;
         }
     </style>
 </head>
@@ -312,54 +333,47 @@
     <div class="bg-blur"></div>
 
     <div class="container">
-        <!-- BOX MAIL MODERATORE -->
         <section id="mod-mail-panel" class="panel mod-mail-box hidden">
             <div class="mod-mail-title">
-                <span>✉️ POSTA ALTO COMANDO (RICHIESTE)</span>
+                <span>Posta richieste</span>
                 <span id="mail-count" class="badge-count">0</span>
             </div>
             <div id="requests-list">
-                <p style="font-size: 0.82rem; color: #ccc;">Nessuna richiesta in attesa.</p>
+                <p style="font-size: 0.82rem; color: #cbd5e1;">Nessuna richiesta in attesa.</p>
             </div>
         </section>
 
-        <!-- INTESTAZIONE E RICERCA -->
         <header class="panel">
             <div class="header-top">
                 <h1>Corpi d'Armata</h1>
-                <span class="badge-count">Corpi Attivi: <strong id="total-corpi-count">0</strong></span>
+                <span class="badge-count">Corpi totali: <strong id="total-corpi-count">0</strong></span>
             </div>
             
             <div id="user-status-bar" class="status-banner" style="margin-bottom: 12px;">
-                Caricamento stato militare...
+                Caricamento stato...
             </div>
 
-            <input type="text" id="search-input" class="search-bar" placeholder="Cerca un Corpo d'Armata o una Brigata/Divisione...">
+            <input type="text" id="search-input" class="search-bar" placeholder="Cerca un corpo d'armata o una brigata/divisione...">
         </header>
 
-        <!-- PANNELLO CREAZIONE NUOVO CORPO (Solo Moderatore) -->
         <section id="mod-create-panel" class="panel hidden">
-            <h2 style="font-family: 'Cinzel', serif; font-size: 1rem; color: #d4af37; margin-bottom: 10px;">
-                + Istituisci Nuovo Corpo d'Armata
-            </h2>
-            <input type="text" id="new-corpo-name" placeholder="Nome del Corpo (es. 1ª Armata Telematica)">
-            <textarea id="new-corpo-desc" rows="2" placeholder="Descrizione e compiti operativi..."></textarea>
-            <button id="btn-create-corpo" class="btn">Crea Scheda Corpo</button>
+            <h2>Nuovo corpo d'armata</h2>
+            <input type="text" id="new-corpo-name" placeholder="Nome del corpo (es. 1ª Armata Telematica)">
+            <textarea id="new-corpo-desc" rows="2" placeholder="Descrizione e compiti..."></textarea>
+            <input type="url" id="new-corpo-img" placeholder="Link immagine (opzionale, https://...)">
+            <button id="btn-create-corpo" class="btn">Crea corpo</button>
         </section>
 
-        <!-- LISTA CORPI D'ARMATA -->
-        <main id="corpi-container" class="corpi-grid">
-            <!-- Dinamico -->
-        </main>
+        <main id="corpi-container" class="corpi-grid"></main>
 
-        <a href="index.html" class="back-link">← Torna all'Alto Comando</a>
+        <a href="index.html" class="back-link">← Torna alla home</a>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
         import { 
-            getFirestore, collection, doc, addDoc, updateDoc, getDoc, setDoc,
+            getFirestore, collection, doc, addDoc, updateDoc, setDoc,
             onSnapshot, arrayUnion, query, where, deleteDoc 
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -384,6 +398,7 @@
         let userProfile = null;
         let pendingRequest = null;
         let allCorpi = [];
+        let editingCorpoId = null;
 
         const modMailPanel = document.getElementById('mod-mail-panel');
         const modCreatePanel = document.getElementById('mod-create-panel');
@@ -394,7 +409,7 @@
         const corpiContainer = document.getElementById('corpi-container');
         const searchInput = document.getElementById('search-input');
 
-        onAuthStateChanged(auth, async (user) => {
+        onAuthStateChanged(auth, (user) => {
             currentUser = user;
             isMod = user && user.uid === MOD_UID;
 
@@ -405,15 +420,14 @@
             } else {
                 modMailPanel.classList.add('hidden');
                 modCreatePanel.classList.add('hidden');
+                editingCorpoId = null;
             }
 
             if (user) {
                 onSnapshot(doc(db, "soldati", user.uid), (docSnap) => {
-                    if (docSnap.exists()) {
-                        userProfile = docSnap.data();
-                    } else {
-                        userProfile = { nickname: user.displayName || "Soldato", corpo: "Non assegnato" };
-                    }
+                    userProfile = docSnap.exists()
+                        ? docSnap.data()
+                        : { nickname: user.displayName || "Soldato", corpo: "Non assegnato" };
                     updateStatusBar();
                     renderCorpi();
                 });
@@ -434,24 +448,24 @@
 
         function updateStatusBar() {
             if (!currentUser) {
-                userStatusBar.innerHTML = `Non sei autenticato. <a href="account.html" style="color:#ffd700;">Accedi o Arruolati</a> per richiedere un Corpo d'Armata.`;
+                userStatusBar.innerHTML = `Non sei autenticato. <a href="account.html" style="color:#ffd700;">Accedi</a> per inviare una richiesta.`;
                 return;
             }
 
             const corpoAttuale = userProfile?.corpo || "Non assegnato";
             if (corpoAttuale !== "Non assegnato") {
                 const brigataTxt = userProfile?.brigata ? ` — Brigata/Div: <strong>${userProfile.brigata}</strong>` : "";
-                userStatusBar.innerHTML = `Soldato <strong>${userProfile.nickname}</strong> | Corpo assegnato: <strong>${corpoAttuale}</strong>${brigataTxt}`;
+                userStatusBar.innerHTML = `<strong>${userProfile.nickname}</strong> | Corpo: <strong>${corpoAttuale}</strong>${brigataTxt}`;
             } else if (pendingRequest) {
                 userStatusBar.innerHTML = `
-                    Richiesta in attesa per: <strong>${pendingRequest.corpoNome}</strong> 
-                    <button id="btn-cancel-req" class="btn btn-sm btn-reject" style="margin-left:8px;">Annulla Richiesta</button>
+                    Richiesta in attesa per <strong>${pendingRequest.corpoNome}</strong> 
+                    <button id="btn-cancel-req" class="btn btn-sm btn-reject" style="margin-left:8px;">Annulla</button>
                 `;
                 document.getElementById('btn-cancel-req')?.addEventListener('click', async () => {
                     await deleteDoc(doc(db, "richieste_corpi", pendingRequest.id));
                 });
             } else {
-                userStatusBar.innerHTML = `Soldato <strong>${userProfile?.nickname || ''}</strong>: Nessun Corpo assegnato. Scegli una sola unità qui sotto.`;
+                userStatusBar.innerHTML = `<strong>${userProfile?.nickname || ''}</strong>: Nessun corpo assegnato. Puoi inviare una sola richiesta.`;
             }
         }
 
@@ -465,18 +479,21 @@
             if (!isMod) return;
             const nome = document.getElementById('new-corpo-name').value.trim();
             const descrizione = document.getElementById('new-corpo-desc').value.trim();
+            const imgUrl = document.getElementById('new-corpo-img').value.trim();
 
-            if (!nome) return alert("Inserisci il nome del Corpo d'Armata.");
+            if (!nome) return alert("Inserisci il nome del corpo d'armata.");
 
             await addDoc(collection(db, "corpi_armata"), {
                 nome,
-                descrizione: descrizione || "Nessuna descrizione operativa.",
+                descrizione: descrizione || "Nessuna descrizione.",
+                imgUrl: imgUrl.startsWith('http') ? imgUrl : "",
                 brigate: [],
                 creatoIl: new Date().toISOString()
             });
 
             document.getElementById('new-corpo-name').value = '';
             document.getElementById('new-corpo-desc').value = '';
+            document.getElementById('new-corpo-img').value = '';
         });
 
         searchInput.addEventListener('input', () => renderCorpi());
@@ -484,14 +501,14 @@
         function renderCorpi() {
             const term = searchInput.value.toLowerCase().trim();
             const filtered = allCorpi.filter(c => {
-                const matchNome = c.nome.toLowerCase().includes(term);
+                const matchNome = (c.nome || "").toLowerCase().includes(term);
                 const matchDesc = (c.descrizione || "").toLowerCase().includes(term);
                 const matchBrigate = (c.brigate || []).some(b => b.toLowerCase().includes(term));
                 return matchNome || matchDesc || matchBrigate;
             });
 
             if (filtered.length === 0) {
-                corpiContainer.innerHTML = `<div class="panel" style="text-align:center; font-size:0.9rem; color:#ccc;">Nessun Corpo d'Armata trovato.</div>`;
+                corpiContainer.innerHTML = `<div class="panel" style="text-align:center; font-size:0.9rem; color:#cbd5e1;">Nessun corpo d'armata trovato.</div>`;
                 return;
             }
 
@@ -500,48 +517,69 @@
 
             corpiContainer.innerHTML = filtered.map(corpo => {
                 const brigate = corpo.brigate || [];
-                const brigateHtml = brigate.length > 0 
+                const brigateHtml = brigate.length > 0
                     ? brigate.map(b => `<span class="brigata-tag">${b}</span>`).join('')
-                    : `<span style="font-size:0.78rem; color:#aaa;">Nessuna brigata o divisione istituita.</span>`;
+                    : `<span style="font-size:0.78rem; color:#94a3b8;">Nessuna brigata o divisione.</span>`;
+
+                const imgHtml = corpo.imgUrl
+                    ? `<img src="${corpo.imgUrl}" alt="${corpo.nome}" class="corpo-img" loading="lazy">`
+                    : '';
+
+                const isEditing = isMod && editingCorpoId === corpo.id;
+                const editFormHtml = isEditing ? `
+                    <div class="edit-box">
+                        <input type="text" id="edit-nome-${corpo.id}" value="${(corpo.nome || '').replace(/"/g, '&quot;')}" placeholder="Nome del corpo">
+                        <textarea id="edit-desc-${corpo.id}" rows="3" placeholder="Descrizione">${corpo.descrizione || ''}</textarea>
+                        <input type="url" id="edit-img-${corpo.id}" value="${(corpo.imgUrl || '').replace(/"/g, '&quot;')}" placeholder="Link immagine (https://...)">
+                        <div style="display:flex; gap:8px;">
+                            <button class="btn btn-sm btn-approve" onclick="salvaModificaCorpo('${corpo.id}')">Salva</button>
+                            <button class="btn btn-sm" onclick="annullaModificaCorpo()">Annulla</button>
+                        </div>
+                    </div>
+                ` : '';
 
                 const selectBrigataHtml = brigate.length > 0 ? `
                     <select id="select-brigata-${corpo.id}">
-                        <option value="">-- Qualsiasi Brigata/Divisione --</option>
+                        <option value="">-- Qualsiasi brigata o divisione --</option>
                         ${brigate.map(b => `<option value="${b}">${b}</option>`).join('')}
                     </select>
                 ` : '';
 
                 const modAddBrigataHtml = isMod ? `
                     <div class="add-brigata-row">
-                        <input type="text" id="input-brigata-${corpo.id}" placeholder="Nuova Brigata o Divisione...">
+                        <input type="text" id="input-brigata-${corpo.id}" placeholder="Aggiungi brigata o divisione...">
                         <button class="btn btn-sm" onclick="aggiungiBrigata('${corpo.id}')">+ Aggiungi</button>
                     </div>
                 ` : '';
 
-                const modDeleteCorpoHtml = isMod ? `
-                    <button class="btn btn-sm btn-delete" onclick="eliminaCorpo('${corpo.id}', '${corpo.nome.replace(/'/g, "\\'")}')">Elimina Corpo</button>
+                const modActionsHtml = isMod ? `
+                    <div class="corpo-actions">
+                        <button class="btn btn-sm btn-edit" onclick="apriModificaCorpo('${corpo.id}')">Modifica</button>
+                        <button class="btn btn-sm btn-delete" onclick="eliminaCorpo('${corpo.id}', '${(corpo.nome || '').replace(/'/g, "\\'")}')">Elimina</button>
+                    </div>
                 ` : '';
 
-                let btnText = "Richiedi Arruolamento";
+                let btnText = "Invia richiesta";
                 if (!currentUser) btnText = "Accedi per richiedere";
-                else if (hasCorpo) btnText = userProfile.corpo === corpo.nome ? "Tuo Corpo Attuale" : "Già arruolato altrove";
-                else if (pendingRequest) btnText = "Richiesta già inviata";
+                else if (hasCorpo) btnText = userProfile.corpo === corpo.nome ? "Corpo attuale" : "Già assegnato";
+                else if (pendingRequest) btnText = "Richiesta inviata";
 
                 return `
                     <article class="corpo-card">
                         <div class="corpo-header">
                             <div>
                                 <h3 class="corpo-title">${corpo.nome}</h3>
-                                <span style="font-size: 0.75rem; color: #e5c158;">Divisioni: ${brigate.length}</span>
+                                <span style="font-size: 0.78rem; color: #e5c158;">Brigate/Divisioni: ${brigate.length}</span>
                             </div>
-                            ${modDeleteCorpoHtml}
+                            ${modActionsHtml}
                         </div>
+
+                        ${editFormHtml}
+                        ${imgHtml}
                         <p class="corpo-desc">${corpo.descrizione}</p>
 
                         <div class="brigate-section">
-                            <div class="brigate-header">
-                                <span>BRIGATE E DIVISIONI</span>
-                            </div>
+                            <div class="brigate-header">Brigate e divisioni</div>
                             <div>${brigateHtml}</div>
                             ${modAddBrigataHtml}
                         </div>
@@ -552,7 +590,7 @@
                                 class="btn" 
                                 style="flex: 1;"
                                 ${!canRequest ? 'disabled' : ''} 
-                                onclick="inviaRichiesta('${corpo.id}', '${corpo.nome.replace(/'/g, "\\'")}')"
+                                onclick="inviaRichiesta('${corpo.id}', '${(corpo.nome || '').replace(/'/g, "\\'")}')"
                             >
                                 ${btnText}
                             </button>
@@ -561,6 +599,34 @@
                 `;
             }).join('');
         }
+
+        window.apriModificaCorpo = (corpoId) => {
+            if (!isMod) return;
+            editingCorpoId = corpoId;
+            renderCorpi();
+        };
+
+        window.annullaModificaCorpo = () => {
+            editingCorpoId = null;
+            renderCorpi();
+        };
+
+        window.salvaModificaCorpo = async (corpoId) => {
+            if (!isMod) return;
+            const nome = document.getElementById(`edit-nome-${corpoId}`).value.trim();
+            const descrizione = document.getElementById(`edit-desc-${corpoId}`).value.trim();
+            const imgUrl = document.getElementById(`edit-img-${corpoId}`).value.trim();
+
+            if (!nome) return alert("Il nome non può essere vuoto.");
+
+            await updateDoc(doc(db, "corpi_armata", corpoId), {
+                nome,
+                descrizione: descrizione || "Nessuna descrizione.",
+                imgUrl: imgUrl.startsWith('http') ? imgUrl : ""
+            });
+
+            editingCorpoId = null;
+        };
 
         window.aggiungiBrigata = async (corpoId) => {
             if (!isMod) return;
@@ -576,7 +642,7 @@
 
         window.eliminaCorpo = async (corpoId, corpoNome) => {
             if (!isMod) return;
-            if (confirm(`Sei sicuro di voler eliminare definitivamente il corpo "${corpoNome}"?`)) {
+            if (confirm(`Vuoi eliminare "${corpoNome}"?`)) {
                 await deleteDoc(doc(db, "corpi_armata", corpoId));
             }
         };
@@ -602,19 +668,19 @@
                 mailCount.textContent = reqs.length;
 
                 if (reqs.length === 0) {
-                    requestsList.innerHTML = `<p style="font-size: 0.82rem; color: #ccc;">Nessuna richiesta in attesa.</p>`;
+                    requestsList.innerHTML = `<p style="font-size: 0.82rem; color: #cbd5e1;">Nessuna richiesta in attesa.</p>`;
                     return;
                 }
 
                 requestsList.innerHTML = reqs.map(r => `
                     <div class="request-item">
                         <div>
-                            <strong>${r.nickname}</strong> chiede di entrare in 
+                            <strong>${r.nickname}</strong> richiede 
                             <span style="color:#ffd700;">${r.corpoNome}</span>
                             ${r.brigata ? `(${r.brigata})` : ''}
                         </div>
                         <div style="display:flex; gap:6px;">
-                            <button class="btn btn-sm btn-approve" onclick="gestisciRichiesta('${r.id}', '${r.uid}', '${r.corpoNome.replace(/'/g, "\\'")}', '${(r.brigata || '').replace(/'/g, "\\'")}', true)">Approva</button>
+                            <button class="btn btn-sm btn-approve" onclick="gestisciRichiesta('${r.id}', '${r.uid}', '${(r.corpoNome || '').replace(/'/g, "\\'")}', '${(r.brigata || '').replace(/'/g, "\\'")}', true)">Approva</button>
                             <button class="btn btn-sm btn-reject" onclick="gestisciRichiesta('${r.id}', '${r.uid}', '', '', false)">Rifiuta</button>
                         </div>
                     </div>
