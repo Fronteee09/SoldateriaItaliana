@@ -4,10 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Account - Soldateria Italiana</title>
+    <link rel="icon" type="image/png" href="logosi.png">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
         * {
@@ -21,47 +22,32 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: 'Inter', sans-serif;
-            padding: 16px;
-            position: relative;
-            background-color: #140608;
-            color: #f5f0e6;
-        }
-
-        .bg-blur {
-            position: fixed;
-            inset: -20px;
-            background-image: url('sfondosi.png');
-            background-size: cover;
-            background-position: center;
-            filter: blur(7px) brightness(0.65);
-            z-index: -1;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            padding: 24px 16px;
+            background-color: #090c10;
+            color: #e6edf3;
         }
 
         .main-box {
             width: 100%;
-            max-width: 390px;
-            background: rgba(54, 14, 19, 0.72);
-            border: 1px solid rgba(212, 175, 55, 0.55);
+            max-width: 400px;
+            background: #0d1117;
+            border: 1px solid #262c36;
             border-radius: 10px;
-            padding: 24px 20px;
+            padding: 26px 22px;
             text-align: center;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(8px);
         }
 
         h1 {
-            font-family: 'Cinzel', serif;
-            font-size: 1.3rem;
-            color: #d4af37;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: #f0f6fc;
             margin-bottom: 6px;
         }
 
         .subtitle {
-            font-size: 0.8rem;
-            color: #d8cfc0;
+            font-size: 0.85rem;
+            color: #8b949e;
             margin-bottom: 20px;
         }
 
@@ -72,68 +58,72 @@
 
         label {
             display: block;
-            font-size: 0.8rem;
-            color: #e5c158;
-            margin-bottom: 5px;
-            font-family: 'Cinzel', serif;
-            letter-spacing: 0.05em;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: #c9d1d9;
+            margin-bottom: 6px;
         }
 
         input {
             width: 100%;
             padding: 10px 12px;
-            background: rgba(20, 6, 8, 0.6);
-            border: 1px solid rgba(212, 175, 55, 0.45);
-            border-radius: 6px;
-            color: #fff;
+            background: #131820;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            color: #e6edf3;
             font-size: 0.9rem;
+            font-family: inherit;
             outline: none;
         }
 
         input:focus {
-            border-color: #d4af37;
+            border-color: #58a6ff;
         }
 
         .btn {
             width: 100%;
-            padding: 11px 16px;
-            background: rgba(212, 175, 55, 0.15);
-            border: 1px solid #d4af37;
-            border-radius: 6px;
-            color: #f7e7b4;
-            font-family: 'Cinzel', serif;
-            font-size: 0.9rem;
-            font-weight: 600;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
+            padding: 10px 14px;
+            background: #1f2937;
+            border: 1px solid #4b5563;
+            border-radius: 8px;
+            color: #f9fafb;
+            font-size: 0.88rem;
+            font-weight: 500;
+            font-family: inherit;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: background 0.15s ease, border-color 0.15s ease;
             margin-top: 6px;
         }
 
         .btn:hover {
-            background: #d4af37;
-            color: #2b090d;
+            background: #2d3748;
+            border-color: #79c0ff;
         }
 
         .btn-secondary {
-            background: transparent;
-            border-color: rgba(212, 175, 55, 0.35);
-            font-size: 0.8rem;
+            background: #161b22;
+            border-color: #30363d;
+            color: #c9d1d9;
+            font-size: 0.84rem;
             margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #21262d;
+            border-color: #58a6ff;
+            color: #f0f6fc;
         }
 
         .back-link {
             display: inline-block;
             margin-top: 18px;
-            color: #d4af37;
-            font-size: 0.8rem;
+            color: #8b949e;
+            font-size: 0.85rem;
             text-decoration: none;
-            opacity: 0.85;
         }
 
         .back-link:hover {
-            opacity: 1;
+            color: #e6edf3;
             text-decoration: underline;
         }
 
@@ -141,7 +131,7 @@
             margin-top: 12px;
             font-size: 0.82rem;
             min-height: 18px;
-            color: #ff9e9e;
+            color: #f87171;
         }
 
         .hidden {
@@ -149,17 +139,15 @@
         }
 
         .profile-info {
-            background: rgba(0, 0, 0, 0.25);
-            padding: 14px;
-            border-radius: 6px;
+            background: #131820;
+            padding: 16px;
+            border-radius: 8px;
             margin-bottom: 16px;
-            border: 1px solid rgba(212, 175, 55, 0.25);
+            border: 1px solid #262c36;
         }
     </style>
 </head>
 <body>
-
-    <div class="bg-blur"></div>
 
     <main class="main-box">
         <h1>Identità Militare</h1>
@@ -184,16 +172,16 @@
         <!-- Sezione Utente Loggato -->
         <div id="profile-section" class="hidden">
             <div class="profile-info">
-                <p style="font-size: 0.8rem; color: #d4af37;">SOLDATO IDENTIFICATO:</p>
-                <h2 id="display-nick" style="font-family: 'Cinzel', serif; margin: 6px 0;"></h2>
-                <p style="font-size: 0.8rem; color: #ccc;">Grado: Recluta Semplicissima</p>
+                <p style="font-size: 0.78rem; color: #8b949e;">Soldato identificato</p>
+                <h2 id="display-nick" style="font-size: 1.2rem; font-weight: 600; color: #f0f6fc; margin: 6px 0;"></h2>
+                <p style="font-size: 0.82rem; color: #c9d1d9;">Grado: Recluta Semplicissima</p>
             </div>
             <button id="btn-logout" class="btn btn-secondary">Congedati (Esci)</button>
         </div>
 
         <div id="status-msg"></div>
 
-        <a href="index.html" class="back-link">← Torna all'Alto Comando</a>
+        <a href="index.html" class="back-link">← Torna alla home</a>
     </main>
 
     <!-- Firebase SDK (v10 via CDN per siti statici HTML) -->
@@ -268,7 +256,7 @@
             }
 
             const email = formatEmail(rawNick);
-            statusMsg.style.color = "#e5c158";
+            statusMsg.style.color = "#58a6ff";
             statusMsg.textContent = "Arruolamento in corso...";
 
             try {
@@ -289,7 +277,7 @@
                 displayNick.textContent = rawNick;
                 statusMsg.textContent = "";
             } catch (error) {
-                statusMsg.style.color = "#ff9e9e";
+                statusMsg.style.color = "#f87171";
                 if (error.code === 'auth/email-already-in-use') {
                     statusMsg.textContent = "Questo nickname è già arruolato! Prova ad accedere.";
                 } else {
@@ -309,14 +297,14 @@
             }
 
             const email = formatEmail(rawNick);
-            statusMsg.style.color = "#e5c158";
+            statusMsg.style.color = "#58a6ff";
             statusMsg.textContent = "Verifica credenziali...";
 
             try {
                 await signInWithEmailAndPassword(auth, email, password);
                 statusMsg.textContent = "";
             } catch (error) {
-                statusMsg.style.color = "#ff9e9e";
+                statusMsg.style.color = "#f87171";
                 statusMsg.textContent = "Nickname o password errati.";
             }
         });
