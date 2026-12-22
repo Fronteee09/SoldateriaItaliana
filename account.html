@@ -161,12 +161,17 @@
             </div>
 
             <div class="form-group">
+                <label for="email">Email (facoltativa)</label>
+                <input type="email" id="email" placeholder="Opzionale, es. nome@esempio.it" autocomplete="email">
+            </div>
+
+            <div class="form-group">
                 <label for="password">Password (min. 6 caratteri)</label>
                 <input type="password" id="password" placeholder="••••••••">
             </div>
 
-            <button id="btn-login" class="btn">Accedi</button>
-            <button id="btn-register" class="btn btn-secondary">Arruolati (Nuovo Account)</button>
+            <button type="button" id="btn-login" class="btn">Accedi</button>
+            <button type="button" id="btn-register" class="btn btn-secondary">Arruolati (Nuovo Account)</button>
         </div>
 
         <!-- Sezione Utente Loggato -->
@@ -174,9 +179,10 @@
             <div class="profile-info">
                 <p style="font-size: 0.78rem; color: #8b949e;">Soldato identificato</p>
                 <h2 id="display-nick" style="font-size: 1.2rem; font-weight: 600; color: #f0f6fc; margin: 6px 0;"></h2>
+                <p id="display-email" style="font-size: 0.78rem; color: #8b949e; margin-bottom: 4px;"></p>
                 <p style="font-size: 0.82rem; color: #c9d1d9;">Grado: Recluta Semplicissima</p>
             </div>
-            <button id="btn-logout" class="btn btn-secondary">Congedati (Esci)</button>
+            <button type="button" id="btn-logout" class="btn btn-secondary">Congedati (Esci)</button>
         </div>
 
         <div id="status-msg"></div>
@@ -216,24 +222,33 @@
         const db = getFirestore(app);
 
         const nickInput = document.getElementById('nickname');
+        const emailInput = document.getElementById('email');
         const passInput = document.getElementById('password');
         const statusMsg = document.getElementById('status-msg');
         const authSection = document.getElementById('auth-section');
         const profileSection = document.getElementById('profile-section');
         const displayNick = document.getElementById('display-nick');
+        const displayEmail = document.getElementById('display-email');
 
-        // Converte il nickname in una finta email valida per Firebase
-        function formatEmail(nickname) {
+        function formatFallbackEmail(nickname) {
             const cleanNick = nickname.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
             return `${cleanNick}@soldateria.it`;
         }
 
-        // Controlla se l'utente è già loggato
+        function resolveAuthEmail(rawNick, rawEmail) {
+            const trimmedEmail = (rawEmail || '').trim().toLowerCase();
+            if (trimmedEmail) {
+                return trimmedEmail;
+            }
+            return formatFallbackEmail(rawNick);
+        }
+
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 authSection.classList.add('hidden');
                 profileSection.classList.remove('hidden');
-                displayNick.textContent = user.displayName || user.email.split('@')[0];
+                displayNick.textContent = user.displayName || (user.email ? user.email.split('@')[0] : 'Soldato');
+                displayEmail.textContent = user.email && !user.email.endsWith('@soldateria.it') ? user.email : '';
                 statusMsg.textContent = '';
             } else {
                 authSection.classList.remove('hidden');
@@ -241,13 +256,17 @@
             }
         });
 
-        // Registrazione
         document.getElementById('btn-register').addEventListener('click', async () => {
             const rawNick = nickInput.value.trim();
+            const rawEmail = emailInput.value.trim();
             const password = passInput.value;
 
             if (rawNick.length < 3) {
                 statusMsg.textContent = "Il nickname deve avere almeno 3 caratteri.";
+                return;
+            }
+            if (rawEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
+                statusMsg.textContent = "Inserisci un'email valida oppure lasciala vuota.";
                 return;
             }
             if (password.length < 6) {
@@ -255,7 +274,7 @@
                 return;
             }
 
-            const email = formatEmail(rawNick);
+            const email = resolveAuthEmail(rawNick, rawEmail);
             statusMsg.style.color = "#58a6ff";
             statusMsg.textContent = "Arruolamento in corso...";
 
@@ -263,12 +282,11 @@
                 const userCredential = await createUserWithEmailAndPassword(auth, email, password);
                 const user = userCredential.user;
 
-                // Salva il nickname originale nel profilo Auth
                 await updateProfile(user, { displayName: rawNick });
 
-                // Salva i dati del soldato su Firestore (utile per i registri futuri!)
                 await setDoc(doc(db, "soldati", user.uid), {
                     nickname: rawNick,
+                    email: rawEmail || null,
                     grado: "Recluta",
                     corpo: "Non assegnato",
                     dataArruolamento: new Date().toISOString()
@@ -279,24 +297,24 @@
             } catch (error) {
                 statusMsg.style.color = "#f87171";
                 if (error.code === 'auth/email-already-in-use') {
-                    statusMsg.textContent = "Questo nickname è già arruolato! Prova ad accedere.";
+                    statusMsg.textContent = "Questo account è già registrato! Prova ad accedere.";
                 } else {
                     statusMsg.textContent = "Errore: " + error.message;
                 }
             }
         });
 
-        // Login
         document.getElementById('btn-login').addEventListener('click', async () => {
             const rawNick = nickInput.value.trim();
+            const rawEmail = emailInput.value.trim();
             const password = passInput.value;
 
-            if (!rawNick || !password) {
-                statusMsg.textContent = "Inserisci nickname e password.";
+            if ((!rawNick && !rawEmail) || !password) {
+                statusMsg.textContent = "Inserisci nickname (o email) e password.";
                 return;
             }
 
-            const email = formatEmail(rawNick);
+            const email = resolveAuthEmail(rawNick, rawEmail);
             statusMsg.style.color = "#58a6ff";
             statusMsg.textContent = "Verifica credenziali...";
 
@@ -305,14 +323,14 @@
                 statusMsg.textContent = "";
             } catch (error) {
                 statusMsg.style.color = "#f87171";
-                statusMsg.textContent = "Nickname o password errati.";
+                statusMsg.textContent = "Credenziali errate.";
             }
         });
 
-        // Logout
         document.getElementById('btn-logout').addEventListener('click', async () => {
             await signOut(auth);
             nickInput.value = '';
+            emailInput.value = '';
             passInput.value = '';
         });
     </script>
