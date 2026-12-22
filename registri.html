@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registri - Soldateria Italiana</title>
+    <link rel="icon" type="image/png" href="logosi.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -187,6 +188,24 @@
             margin-top: 3px;
         }
 
+        .row-desc {
+            font-size: 0.86rem;
+            color: #c9d1d9;
+            margin-top: 6px;
+            line-height: 1.5;
+            white-space: pre-line;
+        }
+
+        .row-thumb {
+            width: 56px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+            background: #131820;
+            flex-shrink: 0;
+        }
+
         .row-right {
             display: flex;
             align-items: center;
@@ -256,6 +275,12 @@
             background: #131820;
         }
 
+        .soldato-edit-box {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #262c36;
+        }
+
         .back-link {
             color: #8b949e;
             font-size: 0.85rem;
@@ -296,7 +321,7 @@
         <section id="mod-create-panel" class="panel hidden">
             <h2>Nuovo registro</h2>
             <input type="text" id="new-reg-title" placeholder="Titolo del registro">
-            <textarea id="new-reg-content" rows="4" placeholder="Note o testo del registro..."></textarea>
+            <textarea id="new-reg-content" rows="4" placeholder="Descrizione o testo del registro..."></textarea>
             <textarea
                 id="new-reg-images"
                 rows="3"
@@ -320,7 +345,7 @@
 
             <div id="edit-form-box" class="hidden" style="margin-bottom: 16px;">
                 <input type="text" id="edit-reg-title" placeholder="Titolo del registro">
-                <textarea id="edit-reg-content" rows="4" placeholder="Note o testo del registro..."></textarea>
+                <textarea id="edit-reg-content" rows="4" placeholder="Descrizione o testo del registro..."></textarea>
                 <textarea
                     id="edit-reg-images"
                     rows="3"
@@ -374,6 +399,7 @@
         let allRegistri = [];
         let allSoldati = [];
         let selectedRegId = null;
+        let editingSoldatoId = null;
 
         const authStatus = document.getElementById('auth-status');
         const searchInput = document.getElementById('search-input');
@@ -409,6 +435,14 @@
                 .filter(u => /^https?:\/\//i.test(u));
         }
 
+        function escapeAttr(val) {
+            return String(val || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
         onAuthStateChanged(auth, (user) => {
             isMod = Boolean(user && user.uid === MOD_UID);
 
@@ -422,6 +456,7 @@
             detailModActions.classList.toggle('hidden', !isMod);
             if (!isMod) {
                 editFormBox.classList.add('hidden');
+                editingSoldatoId = null;
             }
             renderRegistri();
             renderSoldati();
@@ -443,6 +478,7 @@
             renderSoldati();
         }, (err) => {
             console.error("Errore lettura soldati:", err);
+            soldatiListEl.innerHTML = `<div class="panel" style="color:#f87171;">Errore lettura soldati: ${err.message}</div>`;
         });
 
         btnCreateReg.addEventListener('click', async () => {
@@ -539,7 +575,8 @@
                 const grado = (s.grado || "").toLowerCase();
                 const corpo = (s.corpo || "").toLowerCase();
                 const brigata = (s.brigata || "").toLowerCase();
-                return nick.includes(term) || grado.includes(term) || corpo.includes(term) || brigata.includes(term);
+                const desc = (s.descrizione || "").toLowerCase();
+                return nick.includes(term) || grado.includes(term) || corpo.includes(term) || brigata.includes(term) || desc.includes(term);
             });
 
             if (filtered.length === 0) {
@@ -552,17 +589,72 @@
                 const grado = s.grado || "Recluta";
                 const corpo = s.corpo && s.corpo !== "Non assegnato" ? s.corpo : "Nessun corpo";
                 const brigata = s.brigata && s.brigata !== "Nessuna" ? ` · ${s.brigata}` : "";
+                const desc = s.descrizione || "";
+                const imgUrl = s.imgUrl || "";
+                const isEditingThis = isMod && editingSoldatoId === s.id;
+
+                const thumbHtml = imgUrl
+                    ? `<img src="${escapeAttr(imgUrl)}" alt="${escapeAttr(nick)}" class="row-thumb" loading="lazy">`
+                    : '';
+
+                const modBtnHtml = isMod
+                    ? `<button type="button" class="btn" onclick="toggleModificaSoldato('${s.id}')">${isEditingThis ? 'Chiudi' : 'Link / Descrizione'}</button>`
+                    : '';
+
+                const editBoxHtml = isEditingThis ? `
+                    <div class="soldato-edit-box">
+                        <input type="text" id="soldato-grado-${s.id}" value="${escapeAttr(grado)}" placeholder="Grado">
+                        <input type="url" id="soldato-img-${s.id}" value="${escapeAttr(imgUrl)}" placeholder="Link immagine (https://...)">
+                        <textarea id="soldato-desc-${s.id}" rows="2" placeholder="Descrizione...">${desc}</textarea>
+                        <button type="button" class="btn btn-primary" onclick="salvaSoldato('${s.id}')">Salva scheda</button>
+                    </div>
+                ` : '';
 
                 return `
-                    <div class="list-row">
-                        <div class="row-main" style="cursor:default;">
-                            <div class="row-title">${nick}</div>
-                            <div class="row-meta">${grado} · ${corpo}${brigata}</div>
+                    <div class="list-row" style="flex-direction: column; align-items: stretch;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                            <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                                ${thumbHtml}
+                                <div class="row-main" style="cursor: default;">
+                                    <div class="row-title">${nick}</div>
+                                    <div class="row-meta">${grado} · ${corpo}${brigata}</div>
+                                </div>
+                            </div>
+                            <div class="row-right">
+                                ${modBtnHtml}
+                            </div>
                         </div>
+                        ${desc ? `<div class="row-desc">${desc}</div>` : ''}
+                        ${editBoxHtml}
                     </div>
                 `;
             }).join('');
         }
+
+        window.toggleModificaSoldato = (soldatoId) => {
+            if (!isMod) return;
+            editingSoldatoId = editingSoldatoId === soldatoId ? null : soldatoId;
+            renderSoldati();
+        };
+
+        window.salvaSoldato = async (soldatoId) => {
+            if (!isMod) return;
+            const grado = document.getElementById(`soldato-grado-${soldatoId}`).value.trim() || "Recluta";
+            const imgUrl = document.getElementById(`soldato-img-${soldatoId}`).value.trim();
+            const descrizione = document.getElementById(`soldato-desc-${soldatoId}`).value.trim();
+
+            try {
+                await updateDoc(doc(db, "soldati", soldatoId), {
+                    grado,
+                    imgUrl: /^https?:\/\//i.test(imgUrl) ? imgUrl : "",
+                    descrizione
+                });
+                editingSoldatoId = null;
+            } catch (err) {
+                console.error("Errore salvataggio soldato:", err);
+                alert("Errore durante il salvataggio: " + err.message);
+            }
+        };
 
         window.apriRegistro = (id, openEdit = false) => {
             selectedRegId = id;
@@ -625,7 +717,7 @@
 
             const imgs = Array.isArray(reg.immagini) ? reg.immagini : [];
             detailImages.innerHTML = imgs.length > 0
-                ? imgs.map(src => `<img src="${src}" alt="${reg.titolo || 'Immagine'}" loading="lazy">`).join('')
+                ? imgs.map(src => `<img src="${escapeAttr(src)}" alt="${escapeAttr(reg.titolo || 'Immagine')}" loading="lazy">`).join('')
                 : '';
 
             editRegTitle.value = reg.titolo || '';
