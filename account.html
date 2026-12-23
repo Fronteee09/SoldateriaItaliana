@@ -64,6 +64,12 @@
             margin-bottom: 6px;
         }
 
+        .field-hint {
+            font-size: 0.75rem;
+            color: #8b949e;
+            margin-top: 5px;
+        }
+
         input {
             width: 100%;
             padding: 10px 12px;
@@ -157,7 +163,8 @@
         <div id="auth-section">
             <div class="form-group">
                 <label for="nickname">Nickname</label>
-                <input type="text" id="nickname" placeholder="Es. Caporal_Divano" autocomplete="off">
+                <input type="text" id="nickname" placeholder="Es. Caporal_Divano" autocomplete="username">
+                <div class="field-hint">Usa il nickname scelto all'arruolamento (o l'email se l'hai inserita).</div>
             </div>
 
             <div class="form-group">
@@ -167,7 +174,8 @@
 
             <div class="form-group">
                 <label for="password">Password (min. 6 caratteri)</label>
-                <input type="password" id="password" placeholder="••••••••">
+                <input type="password" id="password" placeholder="••••••••" autocomplete="current-password">
+                <div class="field-hint">Almeno 6 caratteri. Se il browser ha salvato l'accesso, apparirà qui.</div>
             </div>
 
             <button type="button" id="btn-login" class="btn">Accedi</button>
@@ -239,6 +247,9 @@
             const trimmedEmail = (rawEmail || '').trim().toLowerCase();
             if (trimmedEmail) {
                 return trimmedEmail;
+            }
+            if ((rawNick || '').includes('@')) {
+                return rawNick.trim().toLowerCase();
             }
             return formatFallbackEmail(rawNick);
         }
