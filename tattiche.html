@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tattiche - Soldateria Italiana</title>
+    <link rel="icon" type="image/png" href="logosi.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            padding: 24px 16px;
+            background-color: #090c10;
+            color: #e6edf3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 820px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        h1 {
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+
+        h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #f0f6fc;
+            margin-bottom: 10px;
+        }
+
+        .auth-status {
+            font-size: 0.82rem;
+            color: #8b949e;
+        }
+
+        .panel {
+            background: #0d1117;
+            border: 1px solid #262c36;
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .search-input,
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            background: #131820;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            color: #e6edf3;
+            font-size: 0.9rem;
+            font-family: inherit;
+            outline: none;
+            margin-bottom: 10px;
+        }
+
+        .search-input {
+            margin-bottom: 0;
+        }
+
+        .search-input:focus,
+        input:focus,
+        textarea:focus {
+            border-color: #58a6ff;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            color: #e6edf3;
+            font-size: 0.84rem;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #21262d;
+            border-color: #58a6ff;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: #1f2937;
+            border-color: #4b5563;
+            color: #f9fafb;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #2d3748;
+            border-color: #79c0ff;
+        }
+
+        .btn-danger {
+            background: #1c1214;
+            border-color: #5c2629;
+            color: #f87171;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #2b1619;
+            border-color: #f87171;
+        }
+
+        .tactics-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .tactic-row {
+            background: #0d1117;
+            border: 1px solid #262c36;
+            border-radius: 10px;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .tactic-row:hover {
+            background: #12171f;
+            border-color: #3b434f;
+        }
+
+        .tactic-main {
+            flex: 1;
+            min-width: 0;
+            cursor: pointer;
+        }
+
+        .tactic-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #f0f6fc;
+            word-break: break-word;
+        }
+
+        .tactic-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .view-link {
+            color: #58a6ff;
+            font-size: 0.9rem;
+            font-weight: 500;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            padding: 4px 6px;
+        }
+
+        .view-link:hover {
+            color: #79c0ff;
+            text-decoration: underline;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #262c36;
+        }
+
+        .detail-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .detail-text {
+            font-size: 0.94rem;
+            line-height: 1.65;
+            color: #d0d7de;
+            white-space: pre-line;
+        }
+
+        .detail-images {
+            margin-top: 16px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+
+        .detail-images img {
+            width: 100%;
+            max-height: 360px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+            background: #131820;
+        }
+
+        .back-link {
+            color: #8b949e;
+            font-size: 0.85rem;
+            text-decoration: none;
+            margin-top: 6px;
+            text-align: center;
+        }
+
+        .back-link:hover {
+            color: #e6edf3;
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="top-header">
+            <h1>Tattiche</h1>
+            <div id="auth-status" class="auth-status">Controllo sessione...</div>
+        </div>
+
+        <!-- Barra di ricerca -->
+        <div class="panel">
+            <input
+                type="text"
+                id="search-input"
+                class="search-input"
+                placeholder="Cerca una schedina per titolo o contenuto..."
+            >
+        </div>
+
+        <!-- Creazione nuova schedina (solo moderatore) -->
+        <section id="mod-create-panel" class="panel hidden">
+            <h2>Nuova schedina</h2>
+            <input type="text" id="new-tactic-title" placeholder="Titolo della schedina">
+            <textarea id="new-tactic-content" rows="4" placeholder="Corpo del testo..."></textarea>
+            <textarea
+                id="new-tactic-images"
+                rows="3"
+                placeholder="Link immagini (uno per riga o separati da virgola, anche più di uno)"
+            ></textarea>
+            <button type="button" id="btn-create-tactic" class="btn btn-primary">Crea schedina</button>
+        </section>
+
+        <!-- Vista dettaglio schedina -->
+        <section id="tactic-detail-panel" class="panel hidden">
+            <div class="detail-header">
+                <div>
+                    <button type="button" id="btn-back-list" class="btn" style="margin-bottom: 10px;">← Tutte le tattiche</button>
+                    <h2 id="detail-title" class="detail-title"></h2>
+                </div>
+                <div id="detail-mod-actions" class="detail-actions hidden">
+                    <button type="button" id="btn-toggle-edit" class="btn">Modifica</button>
+                    <button type="button" id="btn-delete-tactic" class="btn btn-danger">Elimina</button>
+                </div>
+            </div>
+
+            <div id="edit-form-box" class="hidden" style="margin-bottom: 16px;">
+                <input type="text" id="edit-tactic-title" placeholder="Titolo della schedina">
+                <textarea id="edit-tactic-content" rows="4" placeholder="Corpo del testo..."></textarea>
+                <textarea
+                    id="edit-tactic-images"
+                    rows="3"
+                    placeholder="Link immagini (uno per riga o separati da virgola)"
+                ></textarea>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" id="btn-save-edit" class="btn btn-primary">Salva modifiche</button>
+                    <button type="button" id="btn-cancel-edit" class="btn">Annulla</button>
+                </div>
+            </div>
+
+            <div id="detail-content" class="detail-text"></div>
+            <div id="detail-images" class="detail-images"></div>
+        </section>
+
+        <!-- Elenco schedine -->
+        <main id="tactics-list" class="tactics-list"></main>
+
+        <a href="index.html" class="back-link">← Torna alla home</a>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
+            onSnapshot, query, orderBy
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCtSgXFtxyh5nOTw_LJYUQWxirKDEI5qRA",
+            authDomain: "soldateria-italiana.firebaseapp.com",
+            projectId: "soldateria-italiana",
+            storageBucket: "soldateria-italiana.firebasestorage.app",
+            messagingSenderId: "796071358350",
+            appId: "1:796071358350:web:550d693197abee8f4e3edf",
+            measurementId: "G-ZLK81VSLPG"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const MOD_UID = "0jjzsNxpLhZKyyQmHx2RY6GGiUi2";
+        let isMod = false;
+        let allTactics = [];
+        let selectedTacticId = null;
+
+        const authStatus = document.getElementById('auth-status');
+        const searchInput = document.getElementById('search-input');
+        const modCreatePanel = document.getElementById('mod-create-panel');
+        const btnCreateTactic = document.getElementById('btn-create-tactic');
+        const tacticsListEl = document.getElementById('tactics-list');
+
+        const detailPanel = document.getElementById('tactic-detail-panel');
+        const btnBackList = document.getElementById('btn-back-list');
+        const detailTitle = document.getElementById('detail-title');
+        const detailContent = document.getElementById('detail-content');
+        const detailImages = document.getElementById('detail-images');
+        const detailModActions = document.getElementById('detail-mod-actions');
+        const btnToggleEdit = document.getElementById('btn-toggle-edit');
+        const btnDeleteTactic = document.getElementById('btn-delete-tactic');
+
+        const editFormBox = document.getElementById('edit-form-box');
+        const editTacticTitle = document.getElementById('edit-tactic-title');
+        const editTacticContent = document.getElementById('edit-tactic-content');
+        const editTacticImages = document.getElementById('edit-tactic-images');
+        const btnSaveEdit = document.getElementById('btn-save-edit');
+        const btnCancelEdit = document.getElementById('btn-cancel-edit');
+
+        function parseImageUrls(rawText) {
+            if (!rawText) return [];
+            return rawText
+                .split(/[\n,]+/)
+                .map(u => u.trim())
+                .filter(u => /^https?:\/\//i.test(u));
+        }
+
+        function escapeAttr(val) {
+            return String(val || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            isMod = Boolean(user && user.uid === MOD_UID);
+
+            if (user) {
+                authStatus.textContent = isMod ? "Moderatore attivo" : "Accesso in sola lettura";
+            } else {
+                authStatus.innerHTML = `<a href="account.html" style="color:#58a6ff; text-decoration:none;">Accedi</a>`;
+            }
+
+            modCreatePanel.classList.toggle('hidden', !isMod);
+            detailModActions.classList.toggle('hidden', !isMod);
+            if (!isMod) {
+                editFormBox.classList.add('hidden');
+            }
+            renderTacticsList();
+            renderSelectedDetail();
+        });
+
+        const q = query(collection(db, "tattiche"), orderBy("timestamp", "desc"));
+        onSnapshot(q, (snapshot) => {
+            allTactics = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderTacticsList();
+            renderSelectedDetail();
+        }, (err) => {
+            console.error("Errore lettura tattiche:", err);
+            tacticsListEl.innerHTML = `<div class="panel" style="color:#f87171;">Errore lettura tattiche: ${err.message}</div>`;
+        });
+
+        btnCreateTactic.addEventListener('click', async () => {
+            if (!isMod) {
+                alert("Solo l'account moderatore può creare schedine.");
+                return;
+            }
+
+            const titolo = document.getElementById('new-tactic-title').value.trim();
+            const testo = document.getElementById('new-tactic-content').value.trim();
+            const immagini = parseImageUrls(document.getElementById('new-tactic-images').value);
+
+            if (!titolo) {
+                alert("Inserisci il titolo della schedina.");
+                return;
+            }
+
+            btnCreateTactic.disabled = true;
+            try {
+                await addDoc(collection(db, "tattiche"), {
+                    titolo,
+                    testo,
+                    immagini,
+                    timestamp: Date.now()
+                });
+
+                document.getElementById('new-tactic-title').value = '';
+                document.getElementById('new-tactic-content').value = '';
+                document.getElementById('new-tactic-images').value = '';
+            } catch (err) {
+                console.error("Errore creazione schedina:", err);
+                alert("Errore durante la creazione: " + err.message);
+            } finally {
+                btnCreateTactic.disabled = false;
+            }
+        });
+
+        searchInput.addEventListener('input', () => renderTacticsList());
+
+        function renderTacticsList() {
+            if (selectedTacticId) {
+                tacticsListEl.classList.add('hidden');
+                return;
+            }
+            tacticsListEl.classList.remove('hidden');
+
+            const term = searchInput.value.toLowerCase().trim();
+            const filtered = allTactics.filter(t => {
+                const matchTitle = (t.titolo || "").toLowerCase().includes(term);
+                const matchText = (t.testo || "").toLowerCase().includes(term);
+                return matchTitle || matchText;
+            });
+
+            if (filtered.length === 0) {
+                tacticsListEl.innerHTML = `<div class="panel" style="text-align:center; color:#8b949e; font-size:0.9rem;">Nessuna schedina trovata.</div>`;
+                return;
+            }
+
+            tacticsListEl.innerHTML = filtered.map(tactic => {
+                const modQuickBtns = isMod ? `
+                    <button type="button" class="btn" onclick="apriModificaTattica('${tactic.id}', event)">Modifica</button>
+                    <button type="button" class="btn btn-danger" onclick="eliminaTatticaDiretta('${tactic.id}', event)">Elimina</button>
+                ` : '';
+
+                return `
+                    <div class="tactic-row">
+                        <div class="tactic-main" onclick="apriTattica('${tactic.id}')">
+                            <div class="tactic-title">${tactic.titolo || 'Senza titolo'}</div>
+                        </div>
+                        <div class="tactic-right">
+                            ${modQuickBtns}
+                            <button type="button" class="view-link" onclick="apriTattica('${tactic.id}')">Visualizza →</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.apriTattica = (id, openEdit = false) => {
+            selectedTacticId = id;
+            editFormBox.classList.toggle('hidden', !(isMod && openEdit));
+            renderTacticsList();
+            renderSelectedDetail();
+        };
+
+        window.apriModificaTattica = (id, event) => {
+            event.stopPropagation();
+            if (!isMod) return;
+            window.apriTattica(id, true);
+        };
+
+        window.eliminaTatticaDiretta = async (id, event) => {
+            event.stopPropagation();
+            if (!isMod) return;
+            if (confirm("Vuoi eliminare questa schedina?")) {
+                try {
+                    await deleteDoc(doc(db, "tattiche", id));
+                    if (selectedTacticId === id) {
+                        selectedTacticId = null;
+                        detailPanel.classList.add('hidden');
+                    }
+                } catch (err) {
+                    console.error("Errore eliminazione:", err);
+                    alert("Errore durante l'eliminazione: " + err.message);
+                }
+            }
+        };
+
+        btnBackList.addEventListener('click', () => {
+            selectedTacticId = null;
+            editFormBox.classList.add('hidden');
+            detailPanel.classList.add('hidden');
+            renderTacticsList();
+        });
+
+        function renderSelectedDetail() {
+            if (!selectedTacticId) {
+                detailPanel.classList.add('hidden');
+                return;
+            }
+
+            const tactic = allTactics.find(t => t.id === selectedTacticId);
+            if (!tactic) {
+                selectedTacticId = null;
+                detailPanel.classList.add('hidden');
+                renderTacticsList();
+                return;
+            }
+
+            detailPanel.classList.remove('hidden');
+            detailModActions.classList.toggle('hidden', !isMod);
+            detailTitle.textContent = tactic.titolo || 'Senza titolo';
+            detailContent.textContent = tactic.testo || '';
+
+            const imgs = Array.isArray(tactic.immagini) ? tactic.immagini : [];
+            detailImages.innerHTML = imgs.length > 0
+                ? imgs.map(src => `<img src="${escapeAttr(src)}" alt="${escapeAttr(tactic.titolo || 'Immagine')}" loading="lazy">`).join('')
+                : '';
+
+            editTacticTitle.value = tactic.titolo || '';
+            editTacticContent.value = tactic.testo || '';
+            editTacticImages.value = imgs.join('\n');
+        }
+
+        btnToggleEdit.addEventListener('click', () => {
+            if (!isMod || !selectedTacticId) return;
+            editFormBox.classList.toggle('hidden');
+        });
+
+        btnCancelEdit.addEventListener('click', () => {
+            editFormBox.classList.add('hidden');
+            renderSelectedDetail();
+        });
+
+        btnSaveEdit.addEventListener('click', async () => {
+            if (!isMod || !selectedTacticId) return;
+            const titolo = editTacticTitle.value.trim();
+            const testo = editTacticContent.value.trim();
+            const immagini = parseImageUrls(editTacticImages.value);
+
+            if (!titolo) {
+                alert("Il titolo della schedina non può essere vuoto.");
+                return;
+            }
+
+            btnSaveEdit.disabled = true;
+            try {
+                await updateDoc(doc(db, "tattiche", selectedTacticId), {
+                    titolo,
+                    testo,
+                    immagini
+                });
+                editFormBox.classList.add('hidden');
+            } catch (err) {
+                console.error("Errore salvataggio modifiche:", err);
+                alert("Impossibile salvare le modifiche: " + err.message);
+            } finally {
+                btnSaveEdit.disabled = false;
+            }
+        });
+
+        btnDeleteTactic.addEventListener('click', async () => {
+            if (!isMod || !selectedTacticId) return;
+            if (confirm("Vuoi eliminare definitivamente questa schedina?")) {
+                try {
+                    await deleteDoc(doc(db, "tattiche", selectedTacticId));
+                    selectedTacticId = null;
+                    editFormBox.classList.add('hidden');
+                    detailPanel.classList.add('hidden');
+                    renderTacticsList();
+                } catch (err) {
+                    console.error("Errore eliminazione:", err);
+                    alert("Impossibile eliminare la schedina: " + err.message);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
