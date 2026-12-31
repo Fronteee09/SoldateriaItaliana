@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elezioni e Referendum - Soldateria Italiana</title>
+    <link rel="icon" type="image/png" href="logosi.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            padding: 24px 12px;
+            background-color: #090c10;
+            color: #e6edf3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 860px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        h1 {
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+
+        h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #f0f6fc;
+            margin-bottom: 10px;
+        }
+
+        .auth-status {
+            font-size: 0.82rem;
+            color: #8b949e;
+        }
+
+        .panel {
+            background: #0d1117;
+            border: 1px solid #262c36;
+            border-radius: 10px;
+            padding: 16px;
+            overflow: hidden;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            background: #131820;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            color: #e6edf3;
+            font-size: 0.9rem;
+            font-family: inherit;
+            outline: none;
+            margin-bottom: 10px;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: #58a6ff;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+        }
+
+        .options-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            color: #e6edf3;
+            font-size: 0.84rem;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #21262d;
+            border-color: #58a6ff;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: #1f2937;
+            border-color: #4b5563;
+            color: #f9fafb;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #2d3748;
+            border-color: #79c0ff;
+        }
+
+        .btn-danger {
+            background: #1c1214;
+            border-color: #5c2629;
+            color: #f87171;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #2b1619;
+            border-color: #f87171;
+        }
+
+        .scroll-box {
+            max-width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 4px;
+        }
+
+        .scroll-text {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            line-height: 1.5;
+        }
+
+        .ref-card {
+            background: #0d1117;
+            border: 1px solid #262c36;
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow: hidden;
+        }
+
+        .ref-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ref-title {
+            font-size: 1.12rem;
+            font-weight: 600;
+            color: #f0f6fc;
+            overflow-wrap: anywhere;
+        }
+
+        .ref-meta {
+            font-size: 0.78rem;
+            color: #8b949e;
+            margin-top: 3px;
+            overflow-wrap: anywhere;
+        }
+
+        .ref-desc {
+            font-size: 0.9rem;
+            color: #c9d1d9;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
+        .vote-choices {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .vote-option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            background: #131820;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            color: #e6edf3;
+            font-size: 0.88rem;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .vote-option-btn:hover:not(:disabled) {
+            background: #1a212c;
+            border-color: #58a6ff;
+        }
+
+        .color-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .locked-banner {
+            background: #131820;
+            border: 1px dashed #30363d;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 0.84rem;
+            color: #8b949e;
+            text-align: center;
+        }
+
+        .chamber-wrapper {
+            background: #090c10;
+            border: 1px solid #262c36;
+            border-radius: 10px;
+            padding: 14px 10px;
+        }
+
+        .chamber-svg {
+            width: 100%;
+            max-width: 760px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .legend-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: #c9d1d9;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #131820;
+            border: 1px solid #262c36;
+            border-radius: 6px;
+            padding: 5px 9px;
+            overflow-wrap: anywhere;
+        }
+
+        .party-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #131820;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.82rem;
+            margin-bottom: 8px;
+            width: 100%;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .back-link {
+            color: #8b949e;
+            font-size: 0.85rem;
+            text-decoration: none;
+            margin-top: 6px;
+            text-align: center;
+        }
+
+        .back-link:hover {
+            color: #e6edf3;
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="top-header">
+            <h1>Elezioni e Referendum</h1>
+            <div id="auth-status" class="auth-status">Controllo sessione...</div>
+        </div>
+
+        <!-- Creazione referendum (solo moderatore) -->
+        <section id="mod-create-ref-panel" class="panel hidden">
+            <h2>Nuovo referendum</h2>
+            <input type="text" id="ref-title" placeholder="Titolo del referendum">
+            <textarea id="ref-desc" rows="3" placeholder="Descrizione del referendum..."></textarea>
+            <div class="grid-2">
+                <div>
+                    <label for="ref-options-count" style="display:block; font-size:0.78rem; color:#8b949e; margin-bottom:4px;">Numero opzioni (2-6)</label>
+                    <input type="number" id="ref-options-count" min="2" max="6" value="2">
+                </div>
+                <div>
+                    <label for="ref-close-at" style="display:block; font-size:0.78rem; color:#8b949e; margin-bottom:4px;">Chiusura (data e ora)</label>
+                    <input type="datetime-local" id="ref-close-at">
+                </div>
+            </div>
+            <div id="ref-options-labels" class="options-inputs"></div>
+            <button type="button" id="btn-create-ref" class="btn btn-primary">Pubblica referendum</button>
+        </section>
+
+        <!-- Gestione partiti politici e membri (solo moderatore) -->
+        <section id="mod-parties-panel" class="panel hidden">
+            <h2>Partiti politici e assegnazione membri</h2>
+            <div class="grid-2">
+                <input type="text" id="party-name" placeholder="Nome del partito (es. Blocco Nazionale)">
+                <input type="color" id="party-color" value="#58a6ff" style="height:40px; padding:4px;">
+            </div>
+            <button type="button" id="btn-create-party" class="btn btn-primary" style="margin-bottom:12px;">Crea partito</button>
+
+            <div class="grid-2">
+                <select id="assign-party-select">
+                    <option value="">Seleziona partito...</option>
+                </select>
+                <select id="assign-soldier-select">
+                    <option value="">Seleziona soldato...</option>
+                </select>
+            </div>
+            <button type="button" id="btn-assign-member" class="btn" style="margin-bottom:14px;">Aggiungi membro al partito</button>
+
+            <div id="parties-list"></div>
+        </section>
+
+        <!-- Elenco referendum -->
+        <main id="referendum-list" style="display:flex; flex-direction:column; gap:12px;"></main>
+
+        <a href="index.html" class="back-link">← Torna alla home</a>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
+            onSnapshot, query, orderBy, arrayUnion
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCtSgXFtxyh5nOTw_LJYUQWxirKDEI5qRA",
+            authDomain: "soldateria-italiana.firebaseapp.com",
+            projectId: "soldateria-italiana",
+            storageBucket: "soldateria-italiana.firebasestorage.app",
+            messagingSenderId: "796071358350",
+            appId: "1:796071358350:web:550d693197abee8f4e3edf",
+            measurementId: "G-ZLK81VSLPG"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const MOD_UID = "0jjzsNxpLhZKyyQmHx2RY6GGiUi2";
+        const TOTAL_SEATS = 82;
+        const OPTION_COLORS = ["#3fb950", "#f85149", "#58a6ff", "#d29922", "#bc8cff", "#39d353"];
+
+        let currentUser = null;
+        let isMod = false;
+        let allReferendum = [];
+        let allParties = [];
+        let allSoldati = [];
+
+        const authStatus = document.getElementById('auth-status');
+        const modCreateRefPanel = document.getElementById('mod-create-ref-panel');
+        const modPartiesPanel = document.getElementById('mod-parties-panel');
+        const optionsCountInput = document.getElementById('ref-options-count');
+        const optionsLabelsBox = document.getElementById('ref-options-labels');
+        const btnCreateRef = document.getElementById('btn-create-ref');
+        const btnCreateParty = document.getElementById('btn-create-party');
+        const btnAssignMember = document.getElementById('btn-assign-member');
+        const assignPartySelect = document.getElementById('assign-party-select');
+        const assignSoldierSelect = document.getElementById('assign-soldier-select');
+        const partiesListEl = document.getElementById('parties-list');
+        const referendumListEl = document.getElementById('referendum-list');
+
+        function renderOptionInputs() {
+            const count = Math.min(6, Math.max(2, parseInt(optionsCountInput.value, 10) || 2));
+            optionsCountInput.value = count;
+            const currentVals = Array.from(optionsLabelsBox.querySelectorAll('input')).map(i => i.value);
+            optionsLabelsBox.innerHTML = Array.from({ length: count }, (_, idx) => {
+                const defaultLabel = idx === 0 ? "Favorevole" : idx === 1 ? "Contrario" : `Opzione ${idx + 1}`;
+                const val = currentVals[idx] !== undefined ? currentVals[idx] : defaultLabel;
+                return `<input type="text" class="ref-opt-input" value="${escapeAttr(val)}" placeholder="Etichetta opzione ${idx + 1}">`;
+            }).join('');
+        }
+
+        optionsCountInput.addEventListener('input', renderOptionInputs);
+        renderOptionInputs();
+
+        function escapeAttr(val) {
+            return String(val || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            isMod = Boolean(user && user.uid === MOD_UID);
+
+            if (user) {
+                authStatus.textContent = isMod ? "Moderatore attivo" : "Utente connesso";
+            } else {
+                authStatus.innerHTML = `<a href="account.html" style="color:#58a6ff; text-decoration:none;">Accedi</a>`;
+            }
+
+            modCreateRefPanel.classList.toggle('hidden', !isMod);
+            modPartiesPanel.classList.toggle('hidden', !isMod);
+            renderReferendum();
+        });
+
+        onSnapshot(query(collection(db, "referendum"), orderBy("creatoIl", "desc")), (snap) => {
+            allReferendum = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderReferendum();
+        }, (err) => {
+            console.error("Errore lettura referendum:", err);
+            referendumListEl.innerHTML = `<div class="panel" style="color:#f87171;">Errore lettura referendum: ${err.message}</div>`;
+        });
+
+        onSnapshot(collection(db, "partiti"), (snap) => {
+            allParties = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderPartiesAdmin();
+            renderReferendum();
+        });
+
+        onSnapshot(collection(db, "soldati"), (snap) => {
+            allSoldati = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderPartiesAdmin();
+            renderReferendum();
+        });
+
+        function renderPartiesAdmin() {
+            assignPartySelect.innerHTML = `<option value="">Seleziona partito...</option>` +
+                allParties.map(p => `<option value="${escapeAttr(p.id)}">${escapeAttr(p.nome || 'Partito')}</option>`).join('');
+
+            assignSoldierSelect.innerHTML = `<option value="">Seleziona soldato...</option>` +
+                allSoldati.map(s => {
+                    const label = s.nickname || s.id;
+                    return `<option value="${escapeAttr(s.id)}">${escapeAttr(label)}</option>`;
+                }).join('');
+
+            if (allParties.length === 0) {
+                partiesListEl.innerHTML = `<div style="font-size:0.82rem; color:#8b949e;">Nessun partito creato.</div>`;
+                return;
+            }
+
+            partiesListEl.innerHTML = allParties.map(p => {
+                const members = Array.isArray(p.membri) ? p.membri : [];
+                const memberNames = members.map(uid => {
+                    const found = allSoldati.find(s => s.id === uid);
+                    return found?.nickname || uid;
+                });
+                return `
+                    <div class="party-chip">
+                        <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+                            <span class="color-dot" style="background:${escapeAttr(p.colore || '#58a6ff')};"></span>
+                            <div class="scroll-text">
+                                <strong>${p.nome || 'Partito'}</strong>
+                                <div style="font-size:0.75rem; color:#8b949e;">Membri (${members.length}): ${memberNames.length ? memberNames.join(', ') : 'nessuno'}</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-danger" onclick="eliminaPartito('${p.id}')">Elimina</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        btnCreateParty.addEventListener('click', async () => {
+            if (!isMod) return;
+            const nome = document.getElementById('party-name').value.trim();
+            const colore = document.getElementById('party-color').value || '#58a6ff';
+            if (!nome) {
+                alert("Inserisci il nome del partito.");
+                return;
+            }
+            try {
+                await addDoc(collection(db, "partiti"), {
+                    nome,
+                    colore,
+                    membri: [],
+                    creatoIl: Date.now()
+                });
+                document.getElementById('party-name').value = '';
+            } catch (err) {
+                alert("Errore creazione partito: " + err.message);
+            }
+        });
+
+        btnAssignMember.addEventListener('click', async () => {
+            if (!isMod) return;
+            const partyId = assignPartySelect.value;
+            const soldierId = assignSoldierSelect.value;
+            if (!partyId || !soldierId) {
+                alert("Seleziona sia il partito sia il soldato.");
+                return;
+            }
+            try {
+                await updateDoc(doc(db, "partiti", partyId), {
+                    membri: arrayUnion(soldierId)
+                });
+            } catch (err) {
+                alert("Errore aggiunta membro: " + err.message);
+            }
+        });
+
+        window.eliminaPartito = async (partyId) => {
+            if (!isMod) return;
+            if (!confirm("Vuoi eliminare questo partito?")) return;
+            try {
+                await deleteDoc(doc(db, "partiti", partyId));
+            } catch (err) {
+                alert("Errore eliminazione partito: " + err.message);
+            }
+        };
+
+        btnCreateRef.addEventListener('click', async () => {
+            if (!isMod) return;
+            const titolo = document.getElementById('ref-title').value.trim();
+            const descrizione = document.getElementById('ref-desc').value.trim();
+            const closeRaw = document.getElementById('ref-close-at').value;
+            const labels = Array.from(optionsLabelsBox.querySelectorAll('.ref-opt-input'))
+                .map((inp, i) => inp.value.trim() || `Opzione ${i + 1}`);
+
+            if (!titolo) {
+                alert("Inserisci il titolo del referendum.");
+                return;
+            }
+
+            const chiusuraTimestamp = closeRaw ? new Date(closeRaw).getTime() : null;
+            const opzioni = labels.map((label, idx) => ({
+                id: `opt_${idx}`,
+                label,
+                colore: OPTION_COLORS[idx % OPTION_COLORS.length]
+            }));
+
+            btnCreateRef.disabled = true;
+            try {
+                await addDoc(collection(db, "referendum"), {
+                    titolo,
+                    descrizione,
+                    opzioni,
+                    voti: {},
+                    chiusuraTimestamp,
+                    creatoIl: Date.now()
+                });
+
+                document.getElementById('ref-title').value = '';
+                document.getElementById('ref-desc').value = '';
+                document.getElementById('ref-close-at').value = '';
+            } catch (err) {
+                alert("Errore pubblicazione referendum: " + err.message);
+            } finally {
+                btnCreateRef.disabled = false;
+            }
+        });
+
+        window.eliminaReferendum = async (refId) => {
+            if (!isMod) return;
+            if (!confirm("Vuoi eliminare questo referendum?")) return;
+            try {
+                await deleteDoc(doc(db, "referendum", refId));
+            } catch (err) {
+                alert("Errore eliminazione referendum: " + err.message);
+            }
+        };
+
+        window.votaReferendum = async (refId, optionId) => {
+            if (!currentUser) {
+                alert("Accedi per esprimere il tuo voto.");
+                return;
+            }
+            const refDoc = allReferendum.find(r => r.id === refId);
+            if (!refDoc) return;
+            if (refDoc.chiusuraTimestamp && Date.now() > refDoc.chiusuraTimestamp) {
+                alert("Questo referendum è già chiuso.");
+                return;
+            }
+
+            try {
+                await updateDoc(doc(db, "referendum", refId), {
+                    [`voti.${currentUser.uid}`]: optionId
+                });
+            } catch (err) {
+                alert("Errore durante il voto: " + err.message);
+            }
+        };
+
+        function getPartyIndexForUid(uid) {
+            const idx = allParties.findIndex(p => Array.isArray(p.membri) && p.membri.includes(uid));
+            return idx === -1 ? 9999 : idx;
+        }
+
+        function buildChamberSvg(refDoc) {
+            const opzioni = Array.isArray(refDoc.opzioni) ? refDoc.opzioni : [];
+            const voti = refDoc.voti && typeof refDoc.voti === 'object' ? refDoc.voti : {};
+            const entries = Object.entries(voti).sort((a, b) => {
+                const partyDiff = getPartyIndexForUid(a[0]) - getPartyIndexForUid(b[0]);
+                if (partyDiff !== 0) return partyDiff;
+                return String(a[1]).localeCompare(String(b[1]));
+            });
+
+            const rows = [14, 18, 23, 27];
+            const seatCoords = [];
+            const cx = 380;
+            const cy = 235;
+            const radii = [92, 126, 160, 194];
+
+            rows.forEach((countInRow, rIdx) => {
+                const r = radii[rIdx];
+                for (let i = 0; i < countInRow; i++) {
+                    const t = countInRow === 1 ? 0.5 : i / (countInRow - 1);
+                    const angle = Math.PI - t * Math.PI;
+                    const x = cx + r * Math.cos(angle);
+                    const y = cy - r * Math.sin(angle);
+                    seatCoords.push({ x, y });
+                }
+            });
+
+            const seats = seatCoords.slice(0, TOTAL_SEATS).map((pt, idx) => {
+                const voteEntry = entries[idx];
+                let fill = "#1b222c";
+                let stroke = "#30363d";
+                let titleAttr = `Posto ${idx + 1}: libero`;
+
+                if (voteEntry) {
+                    const [voterUid, chosenOptId] = voteEntry;
+                    const opt = opzioni.find(o => o.id === chosenOptId);
+                    const party = allParties.find(p => Array.isArray(p.membri) && p.membri.includes(voterUid));
+                    const soldier = allSoldati.find(s => s.id === voterUid);
+                    const nick = soldier?.nickname || "Votante";
+                    if (opt) {
+                        fill = opt.colore || "#58a6ff";
+                        stroke = "#f0f6fc";
+                    }
+                    titleAttr = `${nick}${party ? ` [${party.nome}]` : ""}: ${opt?.label || chosenOptId}`;
+                }
+
+                return `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="6.2" fill="${fill}" stroke="${stroke}" stroke-width="1.2"><title>${escapeAttr(titleAttr)}</title></circle>`;
+            }).join('');
+
+            return `
+                <div class="chamber-wrapper">
+                    <div class="scroll-box">
+                        <svg viewBox="0 0 760 255" class="chamber-svg" role="img" aria-label="Emiciclo da 82 posti">
+                            ${seats}
+                        </svg>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderReferendum() {
+            if (allReferendum.length === 0) {
+                referendumListEl.innerHTML = `<div class="panel" style="text-align:center; color:#8b949e; font-size:0.9rem;">Nessun referendum disponibile.</div>`;
+                return;
+            }
+
+            referendumListEl.innerHTML = allReferendum.map(r => {
+                const opzioni = Array.isArray(r.opzioni) ? r.opzioni : [];
+                const voti = r.voti && typeof r.voti === 'object' ? r.voti : {};
+                const userVote = currentUser ? voti[currentUser.uid] : null;
+                const isClosed = Boolean(r.chiusuraTimestamp && Date.now() > r.chiusuraTimestamp);
+                const canSeeResults = Boolean(userVote) || isClosed;
+
+                const closeText = r.chiusuraTimestamp
+                    ? `Chiusura: ${new Date(r.chiusuraTimestamp).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" })}${isClosed ? " (Chiuso)" : ""}`
+                    : "Senza scadenza";
+
+                const modDeleteBtn = isMod
+                    ? `<button type="button" class="btn btn-danger" onclick="eliminaReferendum('${r.id}')">Elimina</button>`
+                    : '';
+
+                const voteButtonsHtml = opzioni.map(opt => {
+                    const selectedMark = userVote === opt.id ? " ✓" : "";
+                    return `
+                        <button
+                            type="button"
+                            class="vote-option-btn"
+                            ${(!currentUser || isClosed) ? "disabled" : ""}
+                            onclick="votaReferendum('${r.id}', '${escapeAttr(opt.id)}')"
+                        >
+                            <span class="color-dot" style="background:${escapeAttr(opt.colore || '#58a6ff')};"></span>
+                            <span>${opt.label}${selectedMark}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                const counts = {};
+                opzioni.forEach(o => { counts[o.id] = 0; });
+                Object.values(voti).forEach(v => {
+                    if (counts[v] !== undefined) counts[v] += 1;
+                });
+
+                const resultsBlockHtml = canSeeResults ? `
+                    <div>
+                        <div class="legend-list">
+                            ${opzioni.map(o => `
+                                <span class="legend-item">
+                                    <span class="color-dot" style="background:${escapeAttr(o.colore || '#58a6ff')};"></span>
+                                    <span>${o.label}: <strong>${counts[o.id] || 0}</strong></span>
+                                </span>
+                            `).join('')}
+                        </div>
+                        <div style="margin-top:10px;">
+                            ${buildChamberSvg(r)}
+                        </div>
+                    </div>
+                ` : `
+                    <div class="locked-banner">
+                        Esprimi il tuo voto per visualizzare i 82 posti colorati e i risultati.
+                    </div>
+                `;
+
+                return `
+                    <article class="ref-card">
+                        <div class="ref-header">
+                            <div style="min-width:0; flex:1;">
+                                <div class="ref-title scroll-text">${r.titolo || 'Senza titolo'}</div>
+                                <div class="ref-meta">${closeText} · Voti totali: ${Object.keys(voti).length}</div>
+                            </div>
+                            ${modDeleteBtn}
+                        </div>
+                        ${r.descrizione ? `<div class="ref-desc scroll-text">${r.descrizione}</div>` : ''}
+                        <div class="vote-choices">${voteButtonsHtml}</div>
+                        ${resultsBlockHtml}
+                    </article>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
