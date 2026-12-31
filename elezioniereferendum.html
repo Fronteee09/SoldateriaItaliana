@@ -283,6 +283,35 @@
             overflow-wrap: anywhere;
         }
 
+        .votes-log {
+            margin-top: 12px;
+            background: #131820;
+            border: 1px solid #262c36;
+            border-radius: 8px;
+            padding: 10px 12px;
+            max-height: 220px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.8rem;
+        }
+
+        .vote-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #1e2530;
+        }
+
+        .vote-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
         .party-chip {
             display: inline-flex;
             align-items: center;
@@ -376,8 +405,8 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
         import {
-            getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
-            onSnapshot, query, orderBy, arrayUnion
+            getFirestore, collection, addDoc, updateDoc, setDoc, deleteDoc, doc,
+            onSnapshot, query, orderBy, arrayUnion, serverTimestamp
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -403,6 +432,8 @@
         let allReferendum = [];
         let allParties = [];
         let allSoldati = [];
+        let votesByRefId = new Map();
+        let voteUnsubs = new Map();
 
         const authStatus = document.getElementById('auth-status');
         const modCreateRefPanel = document.getElementById('mod-create-ref-panel');
@@ -439,6 +470,30 @@
                 .replace(/>/g, '&gt;');
         }
 
+        function syncVoteListeners() {
+            const activeIds = new Set(allReferendum.map(r => r.id));
+
+            for (const [refId, unsub] of voteUnsubs.entries()) {
+                if (!activeIds.has(refId)) {
+                    unsub();
+                    voteUnsubs.delete(refId);
+                    votesByRefId.delete(refId);
+                }
+            }
+
+            allReferendum.forEach(r => {
+                if (voteUnsubs.has(r.id)) return;
+                const unsub = onSnapshot(collection(db, "referendum", r.id, "voti"), (snap) => {
+                    const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    votesByRefId.set(r.id, list);
+                    renderReferendum();
+                }, (err) => {
+                    console.error("Errore lettura voti per referendum:", r.id, err);
+                });
+                voteUnsubs.set(r.id, unsub);
+            });
+        }
+
         onAuthStateChanged(auth, (user) => {
             currentUser = user;
             isMod = Boolean(user && user.uid === MOD_UID);
@@ -456,6 +511,7 @@
 
         onSnapshot(query(collection(db, "referendum"), orderBy("creatoIl", "desc")), (snap) => {
             allReferendum = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            syncVoteListeners();
             renderReferendum();
         }, (err) => {
             console.error("Errore lettura referendum:", err);
@@ -584,7 +640,6 @@
                     titolo,
                     descrizione,
                     opzioni,
-                    voti: {},
                     chiusuraTimestamp,
                     creatoIl: Date.now()
                 });
@@ -621,10 +676,22 @@
                 return;
             }
 
+            const opzioni = Array.isArray(refDoc.opzioni) ? refDoc.opzioni : [];
+            const opt = opzioni.find(o => o.id === optionId);
+            const soldier = allSoldati.find(s => s.id === currentUser.uid);
+            const voterName = soldier?.nickname || currentUser.displayName || "Votante";
+
             try {
-                await updateDoc(doc(db, "referendum", refId), {
-                    [`voti.${currentUser.uid}`]: optionId
-                });
+                await setDoc(doc(db, "referendum", refId, "voti", currentUser.uid), {
+                    uid: currentUser.uid,
+                    nome: voterName,
+                    referendumId: refId,
+                    referendumTitolo: refDoc.titolo || "",
+                    opzioneId: optionId,
+                    opzioneLabel: opt?.label || optionId,
+                    data: serverTimestamp(),
+                    aggiornatoIl: Date.now()
+                }, { merge: true });
             } catch (err) {
                 alert("Errore durante il voto: " + err.message);
             }
@@ -635,13 +702,24 @@
             return idx === -1 ? 9999 : idx;
         }
 
-        function buildChamberSvg(refDoc) {
+        function formatVoteDate(voteDoc) {
+            if (voteDoc.data && typeof voteDoc.data.toDate === "function") {
+                return voteDoc.data.toDate().toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" });
+            }
+            if (voteDoc.aggiornatoIl) {
+                return new Date(voteDoc.aggiornatoIl).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" });
+            }
+            return "";
+        }
+
+        function buildChamberSvg(refDoc, votesList) {
             const opzioni = Array.isArray(refDoc.opzioni) ? refDoc.opzioni : [];
-            const voti = refDoc.voti && typeof refDoc.voti === 'object' ? refDoc.voti : {};
-            const entries = Object.entries(voti).sort((a, b) => {
-                const partyDiff = getPartyIndexForUid(a[0]) - getPartyIndexForUid(b[0]);
+            const sortedVotes = [...votesList].sort((a, b) => {
+                const uidA = a.uid || a.id;
+                const uidB = b.uid || b.id;
+                const partyDiff = getPartyIndexForUid(uidA) - getPartyIndexForUid(uidB);
                 if (partyDiff !== 0) return partyDiff;
-                return String(a[1]).localeCompare(String(b[1]));
+                return String(a.opzioneId || "").localeCompare(String(b.opzioneId || ""));
             });
 
             const rows = [14, 18, 23, 27];
@@ -662,22 +740,23 @@
             });
 
             const seats = seatCoords.slice(0, TOTAL_SEATS).map((pt, idx) => {
-                const voteEntry = entries[idx];
+                const voteEntry = sortedVotes[idx];
                 let fill = "#1b222c";
                 let stroke = "#30363d";
                 let titleAttr = `Posto ${idx + 1}: libero`;
 
                 if (voteEntry) {
-                    const [voterUid, chosenOptId] = voteEntry;
+                    const voterUid = voteEntry.uid || voteEntry.id;
+                    const chosenOptId = voteEntry.opzioneId;
                     const opt = opzioni.find(o => o.id === chosenOptId);
                     const party = allParties.find(p => Array.isArray(p.membri) && p.membri.includes(voterUid));
                     const soldier = allSoldati.find(s => s.id === voterUid);
-                    const nick = soldier?.nickname || "Votante";
+                    const nick = voteEntry.nome || soldier?.nickname || "Votante";
                     if (opt) {
                         fill = opt.colore || "#58a6ff";
                         stroke = "#f0f6fc";
                     }
-                    titleAttr = `${nick}${party ? ` [${party.nome}]` : ""}: ${opt?.label || chosenOptId}`;
+                    titleAttr = `${nick}${party ? ` [${party.nome}]` : ""}: ${opt?.label || voteEntry.opzioneLabel || chosenOptId}`;
                 }
 
                 return `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="6.2" fill="${fill}" stroke="${stroke}" stroke-width="1.2"><title>${escapeAttr(titleAttr)}</title></circle>`;
@@ -702,10 +781,11 @@
 
             referendumListEl.innerHTML = allReferendum.map(r => {
                 const opzioni = Array.isArray(r.opzioni) ? r.opzioni : [];
-                const voti = r.voti && typeof r.voti === 'object' ? r.voti : {};
-                const userVote = currentUser ? voti[currentUser.uid] : null;
+                const votesList = votesByRefId.get(r.id) || [];
+                const userVoteDoc = currentUser ? votesList.find(v => (v.uid || v.id) === currentUser.uid) : null;
+                const userVoteId = userVoteDoc ? userVoteDoc.opzioneId : null;
                 const isClosed = Boolean(r.chiusuraTimestamp && Date.now() > r.chiusuraTimestamp);
-                const canSeeResults = Boolean(userVote) || isClosed;
+                const canSeeResults = Boolean(userVoteId) || isClosed;
 
                 const closeText = r.chiusuraTimestamp
                     ? `Chiusura: ${new Date(r.chiusuraTimestamp).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" })}${isClosed ? " (Chiuso)" : ""}`
@@ -716,7 +796,7 @@
                     : '';
 
                 const voteButtonsHtml = opzioni.map(opt => {
-                    const selectedMark = userVote === opt.id ? " ✓" : "";
+                    const selectedMark = userVoteId === opt.id ? " ✓" : "";
                     return `
                         <button
                             type="button"
@@ -732,9 +812,22 @@
 
                 const counts = {};
                 opzioni.forEach(o => { counts[o.id] = 0; });
-                Object.values(voti).forEach(v => {
-                    if (counts[v] !== undefined) counts[v] += 1;
+                votesList.forEach(v => {
+                    if (counts[v.opzioneId] !== undefined) counts[v.opzioneId] += 1;
                 });
+
+                const votesLogHtml = votesList.length > 0
+                    ? votesList.map(v => {
+                        const dtStr = formatVoteDate(v);
+                        const optLabel = v.opzioneLabel || opzioni.find(o => o.id === v.opzioneId)?.label || v.opzioneId || "";
+                        return `
+                            <div class="vote-row">
+                                <span class="scroll-text"><strong>${v.nome || "Votante"}</strong> · ${optLabel}</span>
+                                <span style="color:#8b949e; font-size:0.75rem;">${dtStr}</span>
+                            </div>
+                        `;
+                    }).join('')
+                    : `<div style="color:#8b949e;">Nessun voto registrato.</div>`;
 
                 const resultsBlockHtml = canSeeResults ? `
                     <div>
@@ -747,12 +840,15 @@
                             `).join('')}
                         </div>
                         <div style="margin-top:10px;">
-                            ${buildChamberSvg(r)}
+                            ${buildChamberSvg(r, votesList)}
+                        </div>
+                        <div class="votes-log">
+                            ${votesLogHtml}
                         </div>
                     </div>
                 ` : `
                     <div class="locked-banner">
-                        Esprimi il tuo voto per visualizzare i 82 posti colorati e i risultati.
+                        Esprimi il tuo voto per visualizzare i 82 posti colorati, il conteggio e i dettagli dei voti.
                     </div>
                 `;
 
@@ -761,7 +857,7 @@
                         <div class="ref-header">
                             <div style="min-width:0; flex:1;">
                                 <div class="ref-title scroll-text">${r.titolo || 'Senza titolo'}</div>
-                                <div class="ref-meta">${closeText} · Voti totali: ${Object.keys(voti).length}</div>
+                                <div class="ref-meta">${closeText} · Numero di voti: <strong>${votesList.length}</strong></div>
                             </div>
                             ${modDeleteBtn}
                         </div>
