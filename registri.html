@@ -376,7 +376,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
         import {
-            getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
+            getFirestore, collection, addDoc, updateDoc, setDoc, deleteDoc, doc,
             onSnapshot, query, orderBy
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -395,9 +395,14 @@
         const db = getFirestore(app);
 
         const MOD_UID = "0jjzsNxpLhZKyyQmHx2RY6GGiUi2";
+        const INCLUDED_UIDS = [
+            "jyOPgZkanJVyaMJuXWkAeevlLM23",
+            "fh76goxYYBYQKKI7L0U8Py4DlZ73"
+        ];
+
         let isMod = false;
         let allRegistri = [];
-        let allSoldati = [];
+        let allSoldatiDocs = [];
         let selectedRegId = null;
         let editingSoldatoId = null;
 
@@ -443,6 +448,30 @@
                 .replace(/>/g, '&gt;');
         }
 
+        function getCombinedSoldati() {
+            const byId = new Map();
+            allSoldatiDocs.forEach((s) => {
+                byId.set(s.id, { ...s, uid: s.uid || s.id });
+            });
+
+            INCLUDED_UIDS.forEach((uid, idx) => {
+                if (!byId.has(uid)) {
+                    byId.set(uid, {
+                        id: uid,
+                        uid: uid,
+                        nickname: `Soldato_${idx + 1}`,
+                        grado: "Recluta",
+                        corpo: "Non assegnato",
+                        brigata: "Nessuna",
+                        descrizione: "",
+                        imgUrl: ""
+                    });
+                }
+            });
+
+            return Array.from(byId.values());
+        }
+
         onAuthStateChanged(auth, (user) => {
             isMod = Boolean(user && user.uid === MOD_UID);
 
@@ -474,7 +503,7 @@
         });
 
         onSnapshot(collection(db, "soldati"), (snapshot) => {
-            allSoldati = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            allSoldatiDocs = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
             renderSoldati();
         }, (err) => {
             console.error("Errore lettura soldati:", err);
@@ -569,14 +598,16 @@
             soldatiListEl.classList.toggle('hidden', hideLists);
             if (hideLists) return;
 
+            const combinedSoldati = getCombinedSoldati();
             const term = searchInput.value.toLowerCase().trim();
-            const filtered = allSoldati.filter(s => {
+            const filtered = combinedSoldati.filter(s => {
+                const uidVal = (s.uid || s.id || "").toLowerCase();
                 const nick = (s.nickname || "").toLowerCase();
                 const grado = (s.grado || "").toLowerCase();
                 const corpo = (s.corpo || "").toLowerCase();
                 const brigata = (s.brigata || "").toLowerCase();
                 const desc = (s.descrizione || "").toLowerCase();
-                return nick.includes(term) || grado.includes(term) || corpo.includes(term) || brigata.includes(term) || desc.includes(term);
+                return uidVal.includes(term) || nick.includes(term) || grado.includes(term) || corpo.includes(term) || brigata.includes(term) || desc.includes(term);
             });
 
             if (filtered.length === 0) {
@@ -585,6 +616,7 @@
             }
 
             soldatiListEl.innerHTML = filtered.map(s => {
+                const uidVal = s.uid || s.id;
                 const nick = s.nickname || "Soldato";
                 const grado = s.grado || "Recluta";
                 const corpo = s.corpo && s.corpo !== "Non assegnato" ? s.corpo : "Nessun corpo";
@@ -603,6 +635,7 @@
 
                 const editBoxHtml = isEditingThis ? `
                     <div class="soldato-edit-box">
+                        <input type="text" id="soldato-nick-${s.id}" value="${escapeAttr(nick)}" placeholder="Nickname">
                         <input type="text" id="soldato-grado-${s.id}" value="${escapeAttr(grado)}" placeholder="Grado">
                         <input type="url" id="soldato-img-${s.id}" value="${escapeAttr(imgUrl)}" placeholder="Link immagine (https://...)">
                         <textarea id="soldato-desc-${s.id}" rows="2" placeholder="Descrizione...">${desc}</textarea>
@@ -617,7 +650,7 @@
                                 ${thumbHtml}
                                 <div class="row-main" style="cursor: default;">
                                     <div class="row-title">${nick}</div>
-                                    <div class="row-meta">${grado} · ${corpo}${brigata}</div>
+                                    <div class="row-meta">${grado} · ${corpo}${brigata} · UID: ${uidVal}</div>
                                 </div>
                             </div>
                             <div class="row-right">
@@ -639,16 +672,19 @@
 
         window.salvaSoldato = async (soldatoId) => {
             if (!isMod) return;
+            const nickname = document.getElementById(`soldato-nick-${soldatoId}`).value.trim() || "Soldato";
             const grado = document.getElementById(`soldato-grado-${soldatoId}`).value.trim() || "Recluta";
             const imgUrl = document.getElementById(`soldato-img-${soldatoId}`).value.trim();
             const descrizione = document.getElementById(`soldato-desc-${soldatoId}`).value.trim();
 
             try {
-                await updateDoc(doc(db, "soldati", soldatoId), {
+                await setDoc(doc(db, "soldati", soldatoId), {
+                    uid: soldatoId,
+                    nickname,
                     grado,
                     imgUrl: /^https?:\/\//i.test(imgUrl) ? imgUrl : "",
                     descrizione
-                });
+                }, { merge: true });
                 editingSoldatoId = null;
             } catch (err) {
                 console.error("Errore salvataggio soldato:", err);
