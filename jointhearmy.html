@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soldateria Italiana — Arruolamento Reclute</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slateCmd: '#0d120f',
+            panelCmd: '#141c17',
+            panelElevated: '#1b261f',
+            oliveBase: '#2d3d32',
+            oliveBright: '#3f5946',
+            goldAccent: '#d4a338',
+            goldSoft: '#f2c96b',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Sfondo tattico discreto con griglia e sfumature ambientali */
+    body {
+      background-color: #0d120f;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(63, 89, 70, 0.24) 0%, transparent 55%),
+        radial-gradient(circle at 85% 20%, rgba(212, 163, 56, 0.08) 0%, transparent 45%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    }
+
+    /* Freccia personalizzata per select per uniformità cross-browser */
+    select.custom-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23d4a338' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.9rem center;
+      background-size: 1.1rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-stone-100 font-sans antialiased selection:bg-goldAccent/30 selection:text-goldSoft flex flex-col">
+  <!-- Barra superiore di stato / plancia -->
+  <header class="w-full border-b border-emerald-900/60 bg-panelCmd/85 backdrop-blur-md">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Emblema SVG stilizzato -->
+        <div class="w-10 h-10 rounded-xl bg-oliveBase/80 border border-goldAccent/50 flex items-center justify-center shadow-inner">
+          <svg class="w-5 h-5 text-goldAccent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v6c0 5-3.2 8.6-7 10-3.8-1.4-7-5-7-10V6l7-3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8M8 12h8" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-[11px] uppercase tracking-widest text-goldAccent font-semibold">
+              Settore Reclutamento
+            </span>
+            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-950 border border-emerald-700/60 px-2 py-0.5 text-[10px] font-mono text-emerald-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              ATTIVO
+            </span>
+          </div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-stone-100">
+            Soldateria Italiana
+          </h1>
+        </div>
+      </div>
+
+      <div class="text-xs font-mono text-stone-400">
+        PROTOCOLLO <span class="text-stone-200">ARRUOLAMENTO-IT</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenuto principale -->
+  <main class="flex-1 w-full max-w-2xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <!-- Intestazione scheda -->
+    <div class="mb-6 sm:mb-8">
+      <p class="font-mono text-xs uppercase tracking-[0.2em] text-goldAccent mb-2">
+        Modulo Ufficiale di Community &amp; Gioco
+      </p>
+      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+        Unisciti all&apos;Esercito
+      </h2>
+      <p class="mt-2 text-sm sm:text-base text-stone-300 leading-relaxed">
+        Compila la tua scheda d&apos;arruolamento scegliendo il tuo nome in codice, la regione di appartenenza e il reparto operativo.
+      </p>
+    </div>
+
+    <!-- Avviso di sicurezza e privacy -->
+    <div
+      role="note"
+      class="mb-6 rounded-xl bg-amber-950/35 border border-goldAccent/40 p-4 flex items-start gap-3"
+    >
+      <svg class="w-5 h-5 text-goldAccent shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+      </svg>
+      <div class="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
+        <span class="font-semibold text-goldSoft">Nota sulla sicurezza:</span> Questo è un ambiente di gioco/community.
+        <strong>Non utilizzare password reali</strong> che usi su altri servizi ed <strong>evita di inserire dati personali sensibili</strong> (nome reale, indirizzo, telefono, documenti).
+      </div>
+    </div>
+
+    <!-- Contenitore feedback / stato -->
+    <div id="statusBox" class="hidden mb-6 rounded-xl border p-4 text-sm" role="alert" aria-live="polite"></div>
+
+    <!-- Scheda Form Arruolamento -->
+    <section
+      id="enrollmentCard"
+      class="rounded-2xl bg-panelCmd/95 border border-emerald-900/70 shadow-2xl shadow-black/50 overflow-hidden"
+    >
+      <!-- Banda decorativa tricolore sottile -->
+      <div class="h-1.5 w-full grid grid-cols-3">
+        <div class="bg-emerald-600"></div>
+        <div class="bg-stone-100"></div>
+        <div class="bg-rose-600"></div>
+      </div>
+
+      <form id="enrollmentForm" novalidate class="p-5 sm:p-8 space-y-5">
+        <!-- 1. Nickname -->
+        <div>
+          <label for="nickname" class="block text-sm font-semibold text-stone-100 mb-1.5">
+            Nickname <span class="text-goldAccent">*</span>
+          </label>
+          <input
+            type="text"
+            id="nickname"
+            name="nickname"
+            required
+            minlength="3"
+            maxlength="24"
+            autocomplete="username"
+            placeholder="Es. LupoGrigio_88"
+            class="w-full rounded-xl bg-panelElevated border border-emerald-800/70 px-4 py-3 text-sm sm:text-base text-white placeholder-stone-500 focus:outline-none focus:border-goldAccent focus:ring-2 focus:ring-goldAccent/25 transition"
+          />
+          <div class="mt-1.5 flex items-center justify-between gap-2 text-xs text-stone-400">
+            <span>Da 3 a 24 caratteri (lettere, numeri, trattini o underscore).</span>
+            <span id="aliasPreview" class="font-mono text-[11px] text-emerald-300/80 hidden sm:inline"></span>
+          </div>
+        </div>
+
+        <!-- 2. Password -->
+        <div>
+          <label for="password" class="block text-sm font-semibold text-stone-100 mb-1.5">
+            Password <span class="text-goldAccent">*</span>
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              minlength="6"
+              autocomplete="new-password"
+              placeholder="Almeno 6 caratteri (non usare password reali)"
+              class="w-full rounded-xl bg-panelElevated border border-emerald-800/70 pl-4 pr-12 py-3 text-sm sm:text-base text-white placeholder-stone-500 focus:outline-none focus:border-goldAccent focus:ring-2 focus:ring-goldAccent/25 transition"
+            />
+            <button
+              type="button"
+              id="togglePasswordBtn"
+              aria-label="Mostra o nascondi password"
+              class="absolute inset-y-0 right-0 px-3.5 flex items-center text-stone-400 hover:text-goldAccent transition focus:outline-none"
+            >
+              <svg id="eyeIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+          <p class="mt-1.5 text-xs text-stone-400">
+            Requisito minimo: 6 caratteri.
+          </p>
+        </div>
+
+        <!-- Griglia Regione + Reparto -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <!-- 3. Regione di appartenenza -->
+          <div>
+            <label for="region" class="block text-sm font-semibold text-stone-100 mb-1.5">
+              Regione di appartenenza <span class="text-goldAccent">*</span>
+            </label>
+            <select
+              id="region"
+              name="region"
+              required
+              class="custom-select w-full rounded-xl bg-panelElevated border border-emerald-800/70 px-4 py-3 pr-10 text-sm sm:text-base text-white focus:outline-none focus:border-goldAccent focus:ring-2 focus:ring-goldAccent/25 transition"
+            >
+              <option value="" disabled selected>Seleziona una regione...</option>
+              <option value="Abruzzo">Abruzzo</option>
+              <option value="Basilicata">Basilicata</option>
+              <option value="Calabria">Calabria</option>
+              <option value="Campania">Campania</option>
+              <option value="Emilia-Romagna">Emilia-Romagna</option>
+              <option value="Friuli-Venezia Giulia">Friuli-Venezia Giulia</option>
+              <option value="Lazio">Lazio</option>
+              <option value="Liguria">Liguria</option>
+              <option value="Lombardia">Lombardia</option>
+              <option value="Marche">Marche</option>
+              <option value="Molise">Molise</option>
+              <option value="Piemonte">Piemonte</option>
+              <option value="Puglia">Puglia</option>
+              <option value="Sardegna">Sardegna</option>
+              <option value="Sicilia">Sicilia</option>
+              <option value="Toscana">Toscana</option>
+              <option value="Trentino-Alto Adige">Trentino-Alto Adige</option>
+              <option value="Umbria">Umbria</option>
+              <option value="Valle d'Aosta">Valle d&apos;Aosta</option>
+              <option value="Veneto">Veneto</option>
+            </select>
+          </div>
+
+          <!-- 4. Reparto -->
+          <div>
+            <label for="department" class="block text-sm font-semibold text-stone-100 mb-1.5">
+              Reparto <span class="text-goldAccent">*</span>
+            </label>
+            <select
+              id="department"
+              name="department"
+              required
+              class="custom-select w-full rounded-xl bg-panelElevated border border-emerald-800/70 px-4 py-3 pr-10 text-sm sm:text-base text-white focus:outline-none focus:border-goldAccent focus:ring-2 focus:ring-goldAccent/25 transition"
+            >
+              <option value="" disabled selected>Seleziona un reparto...</option>
+              <option value="Bersaglieri">Bersaglieri</option>
+              <option value="Alpini">Alpini</option>
+              <option value="Fanteria">Fanteria</option>
+              <option value="Granadieri">Granadieri</option>
+              <option value="Carabinieri">Carabinieri</option>
+              <option value="Protezione Territoriale">Protezione Territoriale</option>
+              <option value="Mezzi Armati">Mezzi Armati</option>
+              <option value="Aviazione">Aviazione</option>
+              <option value="Marina">Marina</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Pulsante invio -->
+        <div class="pt-2">
+          <button
+            type="submit"
+            id="submitBtn"
+            class="w-full rounded-xl bg-gradient-to-r from-goldAccent to-amber-500 hover:from-goldSoft hover:to-goldAccent active:scale-[0.99] text-stone-950 font-bold text-sm sm:text-base py-3.5 px-6 shadow-lg shadow-amber-950/60 transition flex items-center justify-center gap-2.5 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <svg id="spinnerIcon" class="hidden w-5 h-5 animate-spin text-stone-950" viewBox="0 0 24 24" fill="none">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+            <span id="submitBtnText">Completa Arruolamento</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Scheda di conferma recluta (visibile dopo registrazione riuscita) -->
+    <section
+      id="confirmationCard"
+      aria-live="polite"
+      class="hidden rounded-2xl bg-panelCmd/95 border border-emerald-500/50 shadow-2xl shadow-emerald-950/40 overflow-hidden"
+    >
+      <div class="bg-gradient-to-r from-emerald-900/80 via-oliveBase/80 to-emerald-900/80 px-5 sm:px-8 py-4 border-b border-emerald-700/50 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-400/60 flex items-center justify-center text-emerald-300">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </span>
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-widest text-emerald-300">
+              Matricola Registrata
+            </p>
+            <h3 class="text-base sm:text-lg font-bold text-white">
+              Arruolamento Confermato
+            </h3>
+          </div>
+        </div>
+        <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-emerald-950/90 border border-emerald-600/40 text-emerald-200">
+          IN SERVIZIO
+        </span>
+      </div>
+
+      <div class="p-5 sm:p-8 space-y-5">
+        <p class="text-sm text-stone-300">
+          Benvenuto in <strong class="text-white">Soldateria Italiana</strong>. Il tuo account e il tuo profilo di recluta sono stati salvati correttamente.
+        </p>
+
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl bg-panelElevated border border-emerald-800/50 p-4">
+          <div>
+            <dt class="text-[11px] font-mono uppercase tracking-wider text-stone-400">Nickname</dt>
+            <dd id="confNickname" class="mt-0.5 text-base font-bold text-goldSoft"></dd>
+          </div>
+          <div>
+            <dt class="text-[11px] font-mono uppercase tracking-wider text-stone-400">Reparto</dt>
+            <dd id="confDepartment" class="mt-0.5 text-base font-semibold text-white"></dd>
+          </div>
+          <div>
+            <dt class="text-[11px] font-mono uppercase tracking-wider text-stone-400">Regione</dt>
+            <dd id="confRegion" class="mt-0.5 text-base font-semibold text-white"></dd>
+          </div>
+          <div>
+            <dt class="text-[11px] font-mono uppercase tracking-wider text-stone-400">Data Iscrizione</dt>
+            <dd id="confDate" class="mt-0.5 text-sm font-mono text-stone-200"></dd>
+          </div>
+          <div class="sm:col-span-2 pt-2 border-t border-emerald-800/40">
+            <dt class="text-[11px] font-mono uppercase tracking-wider text-stone-400">Identificativo Recluta (UID)</dt>
+            <dd id="confUid" class="mt-0.5 text-xs font-mono text-emerald-300 break-all"></dd>
+          </div>
+        </dl>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-1">
+          <button
+            type="button"
+            id="newEnrollmentBtn"
+            class="w-full sm:w-auto rounded-xl bg-oliveBase hover:bg-oliveBright border border-emerald-600/50 text-white font-semibold text-sm py-3 px-5 transition"
+          >
+            Arruola un&apos;altra recluta
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full border-t border-emerald-900/50 py-5 px-4 text-center text-xs text-stone-400">
+    Soldateria Italiana — Portale Reclute di Community &amp; Gioco
+  </footer>
+
+  <!-- Integrazione Firebase v11 modulare tramite CDN ESM -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAnalytics, isSupported as isAnalyticsSupported } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+    import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Configurazione Firebase fornita per Soldateria Italiana
+    const firebaseConfig = {
+      apiKey: "AIzaSyCtSgXFtxyh5nOTw_LJYUQWxirKDEI5qRA",
+      authDomain: "soldateria-italiana.firebaseapp.com",
+      projectId: "soldateria-italiana",
+      storageBucket: "soldateria-italiana.firebasestorage.app",
+      messagingSenderId: "796071358350",
+      appId: "1:796071358350:web:550d693197abee8f4e3edf",
+      measurementId: "G-ZLK81VSLPG"
+    };
+
+    // Inizializzazione App Firebase, Auth e Cloud Firestore
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Inizializzazione sicura di Analytics (evita errori in ambienti bloccati o non supportati)
+    let analytics = null;
+    try {
+      const supported = await isAnalyticsSupported();
+      if (supported) {
+        analytics = getAnalytics(app);
+      }
+    } catch (analyticsErr) {
+      console.warn("Analytics non disponibile in questo ambiente:", analyticsErr);
+    }
+
+    // Riferimenti elementi DOM
+    const form = document.getElementById("enrollmentForm");
+    const enrollmentCard = document.getElementById("enrollmentCard");
+    const confirmationCard = document.getElementById("confirmationCard");
+    const statusBox = document.getElementById("statusBox");
+
+    const nicknameInput = document.getElementById("nickname");
+    const passwordInput = document.getElementById("password");
+    const regionSelect = document.getElementById("region");
+    const departmentSelect = document.getElementById("department");
+
+    const aliasPreview = document.getElementById("aliasPreview");
+    const togglePasswordBtn = document.getElementById("togglePasswordBtn");
+    const eyeIcon = document.getElementById("eyeIcon");
+    const submitBtn = document.getElementById("submitBtn");
+    const submitBtnText = document.getElementById("submitBtnText");
+    const spinnerIcon = document.getElementById("spinnerIcon");
+    const newEnrollmentBtn = document.getElementById("newEnrollmentBtn");
+
+    // Campi scheda conferma
+    const confNickname = document.getElementById("confNickname");
+    const confDepartment = document.getElementById("confDepartment");
+    const confRegion = document.getElementById("confRegion");
+    const confDate = document.getElementById("confDate");
+    const confUid = document.getElementById("confUid");
+
+    /**
+     * Normalizza il nickname per generare una parte locale valida per l'email tecnica interna.
+     * Rimuove accenti/diacritici, converte in minuscolo e sostituisce caratteri non consentiti.
+     */
+    function sanitizeNicknameForEmail(rawNickname) {
+      const normalized = rawNickname
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9._-]/g, "_")
+        .replace(/^[._-]+|[._-]+$/g, "")
+        .replace(/_{2,}/g, "_");
+
+      return normalized || "recluta";
+    }
+
+    /**
+     * Costruisce l'indirizzo email tecnico interno a partire dal nickname.
+     */
+    function buildInternalEmail(rawNickname) {
+      const slug = sanitizeNicknameForEmail(rawNickname);
+      return `${slug}@soldateria.local`;
+    }
+
+    /**
+     * Mostra un messaggio di stato o errore nel box dedicato.
+     * @param {"error" | "info" | "success"} type
+     * @param {string} message
+     */
+    function showStatus(type, message) {
+      statusBox.classList.remove("hidden", "bg-rose-950/60", "border-rose-500/60", "text-rose-200", "bg-emerald-950/60", "border-emerald-500/60", "text-emerald-200", "bg-panelElevated", "border-emerald-800/70", "text-stone-200");
+
+      if (type === "error") {
+        statusBox.classList.add("bg-rose-950/60", "border-rose-500/60", "text-rose-200");
+      } else if (type === "success") {
+        statusBox.classList.add("bg-emerald-950/60", "border-emerald-500/60", "text-emerald-200");
+      } else {
+        statusBox.classList.add("bg-panelElevated", "border-emerald-800/70", "text-stone-200");
+      }
+
+      statusBox.textContent = message;
+    }
+
+    function hideStatus() {
+      statusBox.classList.add("hidden");
+      statusBox.textContent = "";
+    }
+
+    function setLoading(isLoading) {
+      submitBtn.disabled = isLoading;
+      nicknameInput.disabled = isLoading;
+      passwordInput.disabled = isLoading;
+      regionSelect.disabled = isLoading;
+      departmentSelect.disabled = isLoading;
+      togglePasswordBtn.disabled = isLoading;
+
+      if (isLoading) {
+        spinnerIcon.classList.remove("hidden");
+        submitBtnText.textContent = "Registrazione in corso...";
+      } else {
+        spinnerIcon.classList.add("hidden");
+        submitBtnText.textContent = "Completa Arruolamento";
+      }
+    }
+
+    /**
+     * Traduce i codici errore principali di Firebase Auth / Firestore in italiano chiaro.
+     */
+    function mapFirebaseError(err) {
+      const code = err?.code || "";
+      switch (code) {
+        case "auth/email-already-in-use":
+          return "Questo nickname risulta già arruolato. Scegli un altro nickname.";
+        case "auth/weak-password":
+          return "La password è troppo debole: inserisci almeno 6 caratteri.";
+        case "auth/invalid-email":
+          return "Il nickname contiene caratteri non validi per generare l'account interno.";
+        case "auth/network-request-failed":
+          return "Problema di rete durante la connessione ai server. Controlla la connessione e riprova.";
+        case "auth/too-many-requests":
+          return "Troppi tentativi ravvicinati. Attendi qualche istante e riprova.";
+        case "permission-denied":
+          return "Accesso negato dal database durante il salvataggio del profilo recluta.";
+        default:
+          return "Impossibile completare l'arruolamento al momento. Riprova tra poco.";
+      }
+    }
+
+    // Aggiorna anteprima alias tecnico mentre si digita il nickname
+    nicknameInput.addEventListener("input", () => {
+      const val = nicknameInput.value.trim();
+      if (!val) {
+        aliasPreview.textContent = "";
+        return;
+      }
+      aliasPreview.textContent = `ID interno: ${buildInternalEmail(val)}`;
+    });
+
+    // Toggle visibilità password
+    togglePasswordBtn.addEventListener("click", () => {
+      const isPassword = passwordInput.type === "password";
+      passwordInput.type = isPassword ? "text" : "password";
+      eyeIcon.innerHTML = isPassword
+        ? `<path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />`
+        : `<path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />`;
+    });
+
+    // Gestione invio form di arruolamento
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      hideStatus();
+
+      const nickname = nicknameInput.value.trim();
+      const password = passwordInput.value;
+      const region = regionSelect.value;
+      const department = departmentSelect.value;
+
+      // Validazione lato client
+      const nicknameRegex = /^[A-Za-z0-9._-]{3,24}$/;
+      if (!nickname || !nicknameRegex.test(nickname)) {
+        showStatus("error", "Inserisci un nickname valido (3-24 caratteri: lettere, numeri, punto, trattino o underscore).");
+        nicknameInput.focus();
+        return;
+      }
+
+      if (!password || password.length < 6) {
+        showStatus("error", "La password è obbligatoria e deve contenere almeno 6 caratteri.");
+        passwordInput.focus();
+        return;
+      }
+
+      if (!region) {
+        showStatus("error", "Seleziona la tua regione di appartenenza.");
+        regionSelect.focus();
+        return;
+      }
+
+      if (!department) {
+        showStatus("error", "Seleziona il tuo reparto.");
+        departmentSelect.focus();
+        return;
+      }
+
+      const internalEmail = buildInternalEmail(nickname);
+      setLoading(true);
+      showStatus("info", "Verifica credenziali e assegnazione al reparto in corso...");
+
+      try {
+        // 1. Crea utente in Firebase Authentication con email tecnica derivata dal nickname
+        const cred = await createUserWithEmailAndPassword(auth, internalEmail, password);
+        const uid = cred.user.uid;
+        const createdAtIso = new Date().toISOString();
+
+        // 2. Salva il profilo della recluta su Cloud Firestore nella collezione "reclute"
+        await setDoc(doc(db, "reclute", uid), {
+          nickname: nickname,
+          nicknameSanitized: sanitizeNicknameForEmail(nickname),
+          internalEmail: internalEmail,
+          regione: region,
+          reparto: department,
+          uid: uid,
+          dataIscrizione: serverTimestamp(),
+          dataIscrizioneIso: createdAtIso,
+          stato: "attivo"
+        });
+
+        // Popola e mostra la scheda di conferma
+        confNickname.textContent = nickname;
+        confDepartment.textContent = department;
+        confRegion.textContent = region;
+        confDate.textContent = new Date(createdAtIso).toLocaleString("it-IT", {
+          dateStyle: "medium",
+          timeStyle: "short"
+        });
+        confUid.textContent = uid;
+
+        hideStatus();
+        enrollmentCard.classList.add("hidden");
+        confirmationCard.classList.remove("hidden");
+        confirmationCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } catch (err) {
+        console.error("Errore durante l'arruolamento:", err);
+        showStatus("error", mapFirebaseError(err));
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    // Ripristina il form per un nuovo arruolamento
+    newEnrollmentBtn.addEventListener("click", () => {
+      form.reset();
+      aliasPreview.textContent = "";
+      hideStatus();
+      confirmationCard.classList.add("hidden");
+      enrollmentCard.classList.remove("hidden");
+      nicknameInput.focus();
+    });
+  </script>
+</body>
+</html>
