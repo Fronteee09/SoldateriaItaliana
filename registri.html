@@ -209,7 +209,8 @@
         .row-right {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
             flex-shrink: 0;
         }
 
@@ -330,6 +331,18 @@
             <button type="button" id="btn-create-reg" class="btn btn-primary">Crea registro</button>
         </section>
 
+        <!-- Inserimento manuale soldato tramite UID (solo moderatore) -->
+        <section id="mod-add-soldato-panel" class="panel hidden">
+            <h2>Inserisci utente nel registro</h2>
+            <input type="text" id="manual-soldato-uid" placeholder="Codice identificativo utente (obbligatorio)">
+            <input type="text" id="manual-soldato-nick" placeholder="Nickname (opzionale)">
+            <input type="text" id="manual-soldato-grado" placeholder="Grado (es. Recluta, Caporale)">
+            <input type="text" id="manual-soldato-corpo" placeholder="Corpo d'Armata (opzionale)">
+            <input type="url" id="manual-soldato-img" placeholder="Link immagine (opzionale, https://...)">
+            <textarea id="manual-soldato-desc" rows="2" placeholder="Descrizione (opzionale)..."></textarea>
+            <button type="button" id="btn-add-soldato" class="btn btn-primary">Aggiungi al registro</button>
+        </section>
+
         <!-- Vista dettaglio registro -->
         <section id="reg-detail-panel" class="panel hidden">
             <div class="detail-header">
@@ -399,17 +412,21 @@
             "jyOPgZkanJVyaMJuXWkAeevlLM23",
             "fh76goxYYBYQKKI7L0U8Py4DlZ73"
         ];
+        const REMOVED_STORAGE_KEY = "si_removed_soldati_uids";
 
         let isMod = false;
         let allRegistri = [];
         let allSoldatiDocs = [];
+        let removedUids = loadRemovedUids();
         let selectedRegId = null;
         let editingSoldatoId = null;
 
         const authStatus = document.getElementById('auth-status');
         const searchInput = document.getElementById('search-input');
         const modCreatePanel = document.getElementById('mod-create-panel');
+        const modAddSoldatoPanel = document.getElementById('mod-add-soldato-panel');
         const btnCreateReg = document.getElementById('btn-create-reg');
+        const btnAddSoldato = document.getElementById('btn-add-soldato');
 
         const sectionRegistriLabel = document.getElementById('section-registri-label');
         const registriListEl = document.getElementById('registri-list');
@@ -432,6 +449,24 @@
         const btnSaveEdit = document.getElementById('btn-save-edit');
         const btnCancelEdit = document.getElementById('btn-cancel-edit');
 
+        function loadRemovedUids() {
+            try {
+                const raw = localStorage.getItem(REMOVED_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return new Set(Array.isArray(parsed) ? parsed : []);
+            } catch {
+                return new Set();
+            }
+        }
+
+        function saveRemovedUids() {
+            try {
+                localStorage.setItem(REMOVED_STORAGE_KEY, JSON.stringify(Array.from(removedUids)));
+            } catch {
+                // Ignora errori di storage
+            }
+        }
+
         function parseImageUrls(rawText) {
             if (!rawText) return [];
             return rawText
@@ -451,10 +486,12 @@
         function getCombinedSoldati() {
             const byId = new Map();
             allSoldatiDocs.forEach((s) => {
+                if (removedUids.has(s.id)) return;
                 byId.set(s.id, { ...s, uid: s.uid || s.id });
             });
 
             INCLUDED_UIDS.forEach((uid, idx) => {
+                if (removedUids.has(uid)) return;
                 if (!byId.has(uid)) {
                     byId.set(uid, {
                         id: uid,
@@ -482,6 +519,7 @@
             }
 
             modCreatePanel.classList.toggle('hidden', !isMod);
+            modAddSoldatoPanel.classList.toggle('hidden', !isMod);
             detailModActions.classList.toggle('hidden', !isMod);
             if (!isMod) {
                 editFormBox.classList.add('hidden');
@@ -545,6 +583,53 @@
             }
         });
 
+        btnAddSoldato.addEventListener('click', async () => {
+            if (!isMod) {
+                alert("Solo l'account moderatore può inserire utenti nel registro.");
+                return;
+            }
+
+            const uid = document.getElementById('manual-soldato-uid').value.trim();
+            const nickname = document.getElementById('manual-soldato-nick').value.trim() || "Soldato";
+            const grado = document.getElementById('manual-soldato-grado').value.trim() || "Recluta";
+            const corpo = document.getElementById('manual-soldato-corpo').value.trim() || "Non assegnato";
+            const imgUrl = document.getElementById('manual-soldato-img').value.trim();
+            const descrizione = document.getElementById('manual-soldato-desc').value.trim();
+
+            if (!uid) {
+                alert("Inserisci il codice identificativo dell'utente.");
+                return;
+            }
+
+            btnAddSoldato.disabled = true;
+            try {
+                removedUids.delete(uid);
+                saveRemovedUids();
+
+                await setDoc(doc(db, "soldati", uid), {
+                    uid,
+                    nickname,
+                    grado,
+                    corpo,
+                    brigata: "Nessuna",
+                    imgUrl: /^https?:\/\//i.test(imgUrl) ? imgUrl : "",
+                    descrizione
+                }, { merge: true });
+
+                document.getElementById('manual-soldato-uid').value = '';
+                document.getElementById('manual-soldato-nick').value = '';
+                document.getElementById('manual-soldato-grado').value = '';
+                document.getElementById('manual-soldato-corpo').value = '';
+                document.getElementById('manual-soldato-img').value = '';
+                document.getElementById('manual-soldato-desc').value = '';
+            } catch (err) {
+                console.error("Errore inserimento soldato:", err);
+                alert("Errore durante l'inserimento: " + err.message);
+            } finally {
+                btnAddSoldato.disabled = false;
+            }
+        });
+
         searchInput.addEventListener('input', () => {
             renderRegistri();
             renderSoldati();
@@ -601,13 +686,12 @@
             const combinedSoldati = getCombinedSoldati();
             const term = searchInput.value.toLowerCase().trim();
             const filtered = combinedSoldati.filter(s => {
-                const uidVal = (s.uid || s.id || "").toLowerCase();
                 const nick = (s.nickname || "").toLowerCase();
                 const grado = (s.grado || "").toLowerCase();
                 const corpo = (s.corpo || "").toLowerCase();
                 const brigata = (s.brigata || "").toLowerCase();
                 const desc = (s.descrizione || "").toLowerCase();
-                return uidVal.includes(term) || nick.includes(term) || grado.includes(term) || corpo.includes(term) || brigata.includes(term) || desc.includes(term);
+                return nick.includes(term) || grado.includes(term) || corpo.includes(term) || brigata.includes(term) || desc.includes(term);
             });
 
             if (filtered.length === 0) {
@@ -616,7 +700,6 @@
             }
 
             soldatiListEl.innerHTML = filtered.map(s => {
-                const uidVal = s.uid || s.id;
                 const nick = s.nickname || "Soldato";
                 const grado = s.grado || "Recluta";
                 const corpo = s.corpo && s.corpo !== "Non assegnato" ? s.corpo : "Nessun corpo";
@@ -630,7 +713,10 @@
                     : '';
 
                 const modBtnHtml = isMod
-                    ? `<button type="button" class="btn" onclick="toggleModificaSoldato('${s.id}')">${isEditingThis ? 'Chiudi' : 'Link / Descrizione'}</button>`
+                    ? `
+                        <button type="button" class="btn" onclick="toggleModificaSoldato('${s.id}')">${isEditingThis ? 'Chiudi' : 'Link / Descrizione'}</button>
+                        <button type="button" class="btn btn-danger" onclick="rimuoviSoldato('${s.id}', '${escapeAttr(nick)}')">Rimuovi</button>
+                    `
                     : '';
 
                 const editBoxHtml = isEditingThis ? `
@@ -650,7 +736,7 @@
                                 ${thumbHtml}
                                 <div class="row-main" style="cursor: default;">
                                     <div class="row-title">${nick}</div>
-                                    <div class="row-meta">${grado} · ${corpo}${brigata} · UID: ${uidVal}</div>
+                                    <div class="row-meta">${grado} · ${corpo}${brigata}</div>
                                 </div>
                             </div>
                             <div class="row-right">
@@ -678,6 +764,9 @@
             const descrizione = document.getElementById(`soldato-desc-${soldatoId}`).value.trim();
 
             try {
+                removedUids.delete(soldatoId);
+                saveRemovedUids();
+
                 await setDoc(doc(db, "soldati", soldatoId), {
                     uid: soldatoId,
                     nickname,
@@ -690,6 +779,24 @@
                 console.error("Errore salvataggio soldato:", err);
                 alert("Errore durante il salvataggio: " + err.message);
             }
+        };
+
+        window.rimuoviSoldato = async (soldatoId, nomeSoldato) => {
+            if (!isMod) return;
+            if (!confirm(`Vuoi togliere "${nomeSoldato}" dal registro?`)) return;
+
+            try {
+                await deleteDoc(doc(db, "soldati", soldatoId));
+            } catch (err) {
+                console.error("Eliminazione documento soldato non riuscita o assente:", err);
+            }
+
+            removedUids.add(soldatoId);
+            saveRemovedUids();
+            if (editingSoldatoId === soldatoId) {
+                editingSoldatoId = null;
+            }
+            renderSoldati();
         };
 
         window.apriRegistro = (id, openEdit = false) => {
